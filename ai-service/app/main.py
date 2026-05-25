@@ -5,6 +5,7 @@ from app.config import settings
 from app.db import check_database
 from app.ingestion import ingest_project_artifacts
 from app.ollama import check_ollama
+from app.search import SearchRequest, search_project_chunks
 
 app = FastAPI(title=settings.app_name)
 
@@ -29,6 +30,15 @@ async def health() -> dict:
 @app.post("/api/projects/{project_id}/ingest/artifacts")
 async def ingest_artifacts(project_id: UUID) -> dict:
     result = await ingest_project_artifacts(project_id)
+    return {
+        "status": "ok",
+        **result,
+    }
+
+
+@app.post("/api/projects/{project_id}/search")
+async def search_project(project_id: UUID, request: SearchRequest) -> dict:
+    result = await search_project_chunks(project_id, request)
     return {
         "status": "ok",
         **result,

@@ -7,14 +7,11 @@ from app.chunking import chunk_text, estimate_tokens
 from app.config import settings
 from app.db import get_connection
 from app.ollama import create_embedding
+from app.vector import vector_literal
 
 
 def sha256_text(text: str) -> str:
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
-
-
-def vector_literal(values: list[float]) -> str:
-    return "[" + ",".join(str(value) for value in values) + "]"
 
 
 def load_project_artifacts(project_id: UUID) -> list[dict[str, Any]]:

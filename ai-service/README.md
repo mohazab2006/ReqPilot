@@ -19,6 +19,14 @@ FastAPI service for local RAG over project artifacts.
 - Generates embeddings through Ollama
 - Writes only to `ai_documents`, `ai_chunks`, and `ai_embeddings`
 
+## Phase 3 Features
+
+- `POST /api/projects/{project_id}/search`
+- Embeds a search query through Ollama
+- Searches indexed chunks with pgvector cosine similarity
+- Returns matching chunks with source document references
+- Reads only from `ai_documents`, `ai_chunks`, and `ai_embeddings`
+
 ## Local Setup
 
 From `ai-service/`:
@@ -60,6 +68,14 @@ Ingest artifacts for a project:
 
 ```bash
 curl -X POST http://localhost:8001/api/projects/<project_id>/ingest/artifacts
+```
+
+Search indexed project context:
+
+```bash
+curl -X POST http://localhost:8001/api/projects/<project_id>/search \
+  -H "Content-Type: application/json" \
+  -d '{"query":"login timeout behavior","top_k":5}'
 ```
 
 The service expects:

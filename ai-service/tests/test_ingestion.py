@@ -1,6 +1,7 @@
 from uuid import UUID
 
-from app.ingestion import artifact_to_text, vector_literal
+from app.ingestion import artifact_to_text
+from app.vector import vector_literal
 
 
 def test_artifact_to_text_includes_core_fields_and_custom_fields():
