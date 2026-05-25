@@ -6,7 +6,7 @@
 # Project manager
 ## UC-03 View existing artifacts
 ## UC-04 Edit existing artifacts
-## UC-05 Create new artifact type
+## UC-05 Edit artifact type fields
 ## UC-06 Add field to artifact type
 ## UC-07 Create relationship between artifacts
 ## UC-08 Remove relationship between artifacts
