@@ -1,0 +1,16 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: requirements-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: requirements
+      POSTGRES_PASSWORD: requirements
+      POSTGRES_DB: requirements
+    ports:
+      - "5433:5432"
+    volumes:
+      - requirements_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  requirements_postgres_data:
