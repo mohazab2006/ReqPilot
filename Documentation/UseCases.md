@@ -18,3 +18,13 @@
 
 # UC-012: Ask AI
 # UC-013: Verify artifact creation with Ai (maybe)
+# UC-018: Detect duplicate project items with AI
+# UC-019: Review requirement wording with AI
+# UC-020: Detect missing acceptance criteria with AI
+# UC-021: Detect missing fields with AI
+# UC-022: Detect missing traceability with AI
+# UC-023: Suggest relationships with AI
+# UC-024: Detect conflicts with AI
+# UC-025: Suggest test cases with AI
+# UC-026: Explain historical context with AI
+# UC-027: Suggest next steps with AI
