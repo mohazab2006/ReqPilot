@@ -9,6 +9,7 @@
 # UC-15: View artifact type
 # UC-06: Create artifact type
 # UC-07: Edit artifact type
+# UC-17: Edit artifact type fields
 # UC-08: Remove artifact type
 
 # UC-09: View relationship for artifact
