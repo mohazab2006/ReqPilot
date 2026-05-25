@@ -1,6 +1,7 @@
 package com.cira.requirementmanagement.domain.artifactmanagement.entities;
 
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -22,4 +23,5 @@ public class ArtifactType {
     private Integer nextArtifactNumber;
     private Boolean systemType;
     private Instant createdAt;
+    private List<ArtifactFieldDefinition> artifactFieldDefinitions;
 }

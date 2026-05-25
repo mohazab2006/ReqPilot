@@ -1,5 +1,6 @@
 package com.cira.requirementmanagement.infrastructure.jpa.entities;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -7,10 +8,13 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -58,6 +62,12 @@ public class JpaArtifactType {
 
   @Column(name = "created_at", nullable = false)
   private Instant createdAt;
+
+  @OneToMany(
+          mappedBy = "artifactType"
+  )
+  @Builder.Default
+  private List<JpaArtifactFieldDefinition> fields = new ArrayList<>();
 
   @PrePersist
   void prePersist() {
