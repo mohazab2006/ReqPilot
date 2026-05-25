@@ -1,0 +1,5 @@
+# User management (Generic - Not implemented)
+# Artifact management (Core - Implemented)
+# Version control integration (Support - Not implemented)
+# AI integration (Core - Implemented)
+# Ticketing integration (Support - Not implemented)
