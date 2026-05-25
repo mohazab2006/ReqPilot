@@ -1,0 +1,7 @@
+{
+  "name": "requirement-management",
+  "private": true,
+  "scripts": {
+    "dev": "cd frontend && npm run dev"
+  }
+}

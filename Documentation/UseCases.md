@@ -1,14 +1,20 @@
-# Employee
-## UC-01 View existing artifacts
-## UC-02 Edit existing artifacts
-## UC-10 Interact with AI agent
+## UC-01: View All artifact types
+## UC-02: View all artifacts of type
+## UC-03: Create artifact
+## UC-04: Edit artifact
+## UC-05: Remove artifact
 
-# Project manager
-## UC-03 View existing artifacts
-## UC-04 Edit existing artifacts
-## UC-05 Edit artifact type fields
-## UC-06 Add field to artifact type
-## UC-07 Create relationship between artifacts
-## UC-08 Remove relationship between artifacts
-## UC-09 Mark artifact as suspect
-## UC-11 Interact with AI agent
+## UC-06: Create artifact type
+## UC-07: Edit artifact type
+## UC-08: Remove artifact type
+
+## UC-09: View relationship for artifact
+## UC-010: Create relationship between artifacts
+## UC-011: Remove relationship between artifacts
+
+## AI
+## UC-012: Ask AI
+## UC-013: Verify artifact creation with Ai (maybe)
+## UC-014: Verify artifact deletion with Ai (maybe/might not be relevant)
+
+
