@@ -1,9 +1,12 @@
-## UC-01: View All artifact types
 ## UC-02: View all artifacts of type
+## UC-16: View all artifact titles
 ## UC-03: Create artifact
 ## UC-04: Edit artifact
 ## UC-05: Remove artifact
+## UC-14: View artifact
 
+## UC-01: View All artifact types
+## UC-15: View artifact type
 ## UC-06: Create artifact type
 ## UC-07: Edit artifact type
 ## UC-08: Remove artifact type
@@ -15,6 +18,3 @@
 ## AI
 ## UC-012: Ask AI
 ## UC-013: Verify artifact creation with Ai (maybe)
-## UC-014: Verify artifact deletion with Ai (maybe/might not be relevant)
-
-
