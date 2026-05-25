@@ -1,0 +1,50 @@
+import httpx
+
+from app.config import settings
+
+
+async def check_ollama() -> dict:
+    try:
+        async with httpx.AsyncClient(base_url=settings.ollama_base_url, timeout=2.0) as client:
+            response = await client.get("/api/tags")
+            response.raise_for_status()
+            data = response.json()
+    except httpx.HTTPError as exc:
+        return {
+            "ok": False,
+            "error": str(exc),
+        }
+
+    models = [model.get("name") for model in data.get("models", [])]
+    return {
+        "ok": True,
+        "base_url": settings.ollama_base_url,
+        "chat_model": settings.ai_chat_model,
+        "embedding_model": settings.ai_embedding_model,
+        "models_available": models,
+    }
+
+
+async def create_embedding(text: str) -> list[float]:
+    async with httpx.AsyncClient(base_url=settings.ollama_base_url, timeout=60.0) as client:
+        response = await client.post(
+            "/api/embeddings",
+            json={
+                "model": settings.ai_embedding_model,
+                "prompt": text,
+            },
+        )
+        response.raise_for_status()
+        data = response.json()
+
+    embedding = data.get("embedding")
+    if not isinstance(embedding, list):
+        raise ValueError("Ollama embedding response did not include an embedding list.")
+
+    if len(embedding) != settings.ai_embedding_dimensions:
+        raise ValueError(
+            f"Expected {settings.ai_embedding_dimensions} embedding dimensions, "
+            f"received {len(embedding)}."
+        )
+
+    return [float(value) for value in embedding]
