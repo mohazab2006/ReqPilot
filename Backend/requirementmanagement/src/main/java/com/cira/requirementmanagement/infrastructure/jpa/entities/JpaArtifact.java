@@ -81,13 +81,4 @@ public class JpaArtifact {
     void preUpdate() {
         modifiedAt = Instant.now();
     }
-
-    @Transient
-    public String getDisplayId() {
-        if (artifactType == null || artifactType.getPrefix() == null || artifactNumber == null) {
-            return null;
-        }
-
-        return artifactType.getPrefix() + "-" + String.format("%02d", artifactNumber);
-    }
 }
