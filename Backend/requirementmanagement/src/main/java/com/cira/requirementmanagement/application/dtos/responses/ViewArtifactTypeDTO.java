@@ -11,8 +11,8 @@ import lombok.Setter;
 @NoArgsConstructor
 @AllArgsConstructor
 public class ViewArtifactTypeDTO {
-    private String name;
-    private String prefix;
-    private Boolean systemType;
-    private Instant createdAt;
+  private String name;
+  private String prefix;
+  private Boolean systemType;
+  private Instant createdAt;
 }

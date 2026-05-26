@@ -27,55 +27,53 @@ import lombok.Setter;
 @AllArgsConstructor
 @Entity
 @Table(
-        name = "artifact_field_definition",
-        uniqueConstraints = {
-                @UniqueConstraint(
-                        name = "uq_artifact_field_definition_type_key",
-                        columnNames = {"artifact_type_id", "field_key"}
-                )
-        }
-)
+    name = "artifact_field_definition",
+    uniqueConstraints = {
+      @UniqueConstraint(
+          name = "uq_artifact_field_definition_type_key",
+          columnNames = {"artifact_type_id", "field_key"})
+    })
 public class JpaArtifactFieldDefinition {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.UUID)
+  private UUID id;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "artifact_type_id", nullable = false)
-    private JpaArtifactType artifactType;
+  @ManyToOne(optional = false)
+  @JoinColumn(name = "artifact_type_id", nullable = false)
+  private JpaArtifactType artifactType;
 
-    @Column(name = "field_key", nullable = false, length = 100)
-    private String fieldKey;
+  @Column(name = "field_key", nullable = false, length = 100)
+  private String fieldKey;
 
-    @Column(name = "display_name", nullable = false, length = 255)
-    private String displayName;
+  @Column(name = "display_name", nullable = false, length = 255)
+  private String displayName;
 
-    @Enumerated(EnumType.STRING)
-    @Column(name = "field_type", nullable = false, length = 50)
-    private ArtifactFieldType fieldType;
+  @Enumerated(EnumType.STRING)
+  @Column(name = "field_type", nullable = false, length = 50)
+  private ArtifactFieldType fieldType;
 
-    @Column(nullable = false)
-    private Boolean required;
+  @Column(nullable = false)
+  private Boolean required;
 
-    @Column(name = "system_field", nullable = false)
-    private Boolean systemField;
+  @Column(name = "system_field", nullable = false)
+  private Boolean systemField;
 
-    @Column(name = "sort_order", nullable = false)
-    private Integer sortOrder;
+  @Column(name = "sort_order", nullable = false)
+  private Integer sortOrder;
 
-    @PrePersist
-    void prePersist() {
-        if (required == null) {
-            required = false;
-        }
-
-        if (systemField == null) {
-            systemField = false;
-        }
-
-        if (sortOrder == null) {
-            sortOrder = 0;
-        }
+  @PrePersist
+  void prePersist() {
+    if (required == null) {
+      required = false;
     }
+
+    if (systemField == null) {
+      systemField = false;
+    }
+
+    if (sortOrder == null) {
+      sortOrder = 0;
+    }
+  }
 }

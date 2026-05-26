@@ -15,8 +15,8 @@ import tools.jackson.databind.JsonNode;
 @AllArgsConstructor
 public class ArtifactFieldValue {
 
-    private UUID id;
-    private Artifact artifact;
-    private ArtifactFieldDefinition fieldDefinition;
-    private JsonNode value;
+  private UUID id;
+  private Artifact artifact;
+  private ArtifactFieldDefinition fieldDefinition;
+  private JsonNode value;
 }

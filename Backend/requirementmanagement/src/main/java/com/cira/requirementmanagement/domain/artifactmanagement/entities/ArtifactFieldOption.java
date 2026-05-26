@@ -14,9 +14,9 @@ import lombok.Setter;
 @AllArgsConstructor
 public class ArtifactFieldOption {
 
-    private UUID id;
-    private ArtifactFieldDefinition fieldDefinition;
-    private String optionKey;
-    private String displayName;
-    private Integer sortOrder;
+  private UUID id;
+  private ArtifactFieldDefinition fieldDefinition;
+  private String optionKey;
+  private String displayName;
+  private Integer sortOrder;
 }

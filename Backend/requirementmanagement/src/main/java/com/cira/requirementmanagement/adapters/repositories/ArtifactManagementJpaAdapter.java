@@ -3,9 +3,8 @@ package com.cira.requirementmanagement.adapters.repositories;
 import com.cira.requirementmanagement.adapters.repositories.converters.ArtifactManagementJpaConverter;
 import com.cira.requirementmanagement.domain.artifactmanagement.entities.ArtifactType;
 import com.cira.requirementmanagement.domain.artifactmanagement.repositories.ArtifactManagementRepository;
-import java.util.List;
-
 import com.cira.requirementmanagement.infrastructure.jpa.dao.JpaArtifactTypeRepository;
+import java.util.List;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 

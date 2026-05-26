@@ -16,12 +16,12 @@ import lombok.Setter;
 @AllArgsConstructor
 public class ArtifactType {
 
-    private UUID id;
-    private Project project;
-    private String name;
-    private String prefix;
-    private Integer nextArtifactNumber;
-    private Boolean systemType;
-    private Instant createdAt;
-    private List<ArtifactFieldDefinition> artifactFieldDefinitions;
+  private UUID id;
+  private Project project;
+  private String name;
+  private String prefix;
+  private Integer nextArtifactNumber;
+  private Boolean systemType;
+  private Instant createdAt;
+  private List<ArtifactFieldDefinition> artifactFieldDefinitions;
 }

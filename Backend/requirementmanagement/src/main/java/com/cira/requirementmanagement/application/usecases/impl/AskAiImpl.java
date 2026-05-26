@@ -8,10 +8,10 @@ import org.springframework.stereotype.Component;
 @Component
 @AllArgsConstructor
 public class AskAiImpl implements AskAi {
-    private final AiIntegrationFacade aiIntegrationFacade;
+  private final AiIntegrationFacade aiIntegrationFacade;
 
-    @Override
-    public String askAi(String question) {
-        return this.aiIntegrationFacade.askAi(question);
-    }
+  @Override
+  public String askAi(String question) {
+    return this.aiIntegrationFacade.askAi(question);
+  }
 }

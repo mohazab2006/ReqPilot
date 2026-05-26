@@ -13,16 +13,16 @@ import org.springframework.web.bind.annotation.RestController;
 @RequestMapping("aiintegration")
 @AllArgsConstructor
 public class AiIntegrationController {
-    private final AskAi askAi;
-    private final IngestArtifacts ingestArtifacts;
+  private final AskAi askAi;
+  private final IngestArtifacts ingestArtifacts;
 
-    @PostMapping("askai/{question}")
-    public ResponseEntity<String> askAi(@PathVariable String question) {
-        return ResponseEntity.ok(this.askAi.askAi(question));
-    }
-    
-    @PostMapping("ingest/artifacts")
-    public ResponseEntity<Boolean> ingestArtifacts() {
-        return ResponseEntity.ok(this.ingestArtifacts.ingestArtifacts());
-    }
+  @PostMapping("askai/{question}")
+  public ResponseEntity<String> askAi(@PathVariable String question) {
+    return ResponseEntity.ok(this.askAi.askAi(question));
+  }
+
+  @PostMapping("ingest/artifacts")
+  public ResponseEntity<Boolean> ingestArtifacts() {
+    return ResponseEntity.ok(this.ingestArtifacts.ingestArtifacts());
+  }
 }

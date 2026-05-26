@@ -24,47 +24,45 @@ import lombok.Setter;
 @AllArgsConstructor
 @Entity
 @Table(
-        name = "relationship_type",
-        uniqueConstraints = {
-                @UniqueConstraint(
-                        name = "uq_relationship_type_project_name",
-                        columnNames = {"project_id", "name"}
-                )
-        }
-)
+    name = "relationship_type",
+    uniqueConstraints = {
+      @UniqueConstraint(
+          name = "uq_relationship_type_project_name",
+          columnNames = {"project_id", "name"})
+    })
 public class JpaRelationshipType {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.UUID)
+  private UUID id;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "project_id", nullable = false)
-    private JpaProject project;
+  @ManyToOne(optional = false)
+  @JoinColumn(name = "project_id", nullable = false)
+  private JpaProject project;
 
-    @Column(nullable = false, length = 100)
-    private String name;
+  @Column(nullable = false, length = 100)
+  private String name;
 
-    @Column(name = "forward_label", nullable = false, length = 100)
-    private String forwardLabel;
+  @Column(name = "forward_label", nullable = false, length = 100)
+  private String forwardLabel;
 
-    @Column(name = "reverse_label", nullable = false, length = 100)
-    private String reverseLabel;
+  @Column(name = "reverse_label", nullable = false, length = 100)
+  private String reverseLabel;
 
-    @Column(nullable = false)
-    private Boolean directional;
+  @Column(nullable = false)
+  private Boolean directional;
 
-    @Column(name = "system_type", nullable = false)
-    private Boolean systemType;
+  @Column(name = "system_type", nullable = false)
+  private Boolean systemType;
 
-    @PrePersist
-    void prePersist() {
-        if (directional == null) {
-            directional = true;
-        }
-
-        if (systemType == null) {
-            systemType = false;
-        }
+  @PrePersist
+  void prePersist() {
+    if (directional == null) {
+      directional = true;
     }
+
+    if (systemType == null) {
+      systemType = false;
+    }
+  }
 }

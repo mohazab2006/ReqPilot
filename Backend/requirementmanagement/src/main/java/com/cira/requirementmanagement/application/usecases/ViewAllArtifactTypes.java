@@ -5,5 +5,5 @@ import com.cira.requirementmanagement.application.dtos.responses.ViewArtifactTyp
 import java.util.List;
 
 public interface ViewAllArtifactTypes {
-    List<ViewArtifactTypeDTO> getArtifactTypes();
+  List<ViewArtifactTypeDTO> getArtifactTypes();
 }

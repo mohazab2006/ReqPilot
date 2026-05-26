@@ -6,7 +6,6 @@ import com.cira.requirementmanagement.application.usecases.ViewAllArtifactTypes;
 import com.cira.requirementmanagement.domain.artifactmanagement.entities.ArtifactType;
 import com.cira.requirementmanagement.domain.artifactmanagement.facade.ArtifactManagementFacade;
 import java.util.List;
-
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 

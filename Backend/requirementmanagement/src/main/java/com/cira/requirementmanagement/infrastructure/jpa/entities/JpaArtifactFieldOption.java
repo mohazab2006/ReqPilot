@@ -24,37 +24,35 @@ import lombok.Setter;
 @AllArgsConstructor
 @Entity
 @Table(
-        name = "artifact_field_option",
-        uniqueConstraints = {
-                @UniqueConstraint(
-                        name = "uq_artifact_field_option_definition_key",
-                        columnNames = {"field_definition_id", "option_key"}
-                )
-        }
-)
+    name = "artifact_field_option",
+    uniqueConstraints = {
+      @UniqueConstraint(
+          name = "uq_artifact_field_option_definition_key",
+          columnNames = {"field_definition_id", "option_key"})
+    })
 public class JpaArtifactFieldOption {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.UUID)
+  private UUID id;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "field_definition_id", nullable = false)
-    private JpaArtifactFieldDefinition fieldDefinition;
+  @ManyToOne(optional = false)
+  @JoinColumn(name = "field_definition_id", nullable = false)
+  private JpaArtifactFieldDefinition fieldDefinition;
 
-    @Column(name = "option_key", nullable = false, length = 100)
-    private String optionKey;
+  @Column(name = "option_key", nullable = false, length = 100)
+  private String optionKey;
 
-    @Column(name = "display_name", nullable = false, length = 255)
-    private String displayName;
+  @Column(name = "display_name", nullable = false, length = 255)
+  private String displayName;
 
-    @Column(name = "sort_order", nullable = false)
-    private Integer sortOrder;
+  @Column(name = "sort_order", nullable = false)
+  private Integer sortOrder;
 
-    @PrePersist
-    void prePersist() {
-        if (sortOrder == null) {
-            sortOrder = 0;
-        }
+  @PrePersist
+  void prePersist() {
+    if (sortOrder == null) {
+      sortOrder = 0;
     }
+  }
 }

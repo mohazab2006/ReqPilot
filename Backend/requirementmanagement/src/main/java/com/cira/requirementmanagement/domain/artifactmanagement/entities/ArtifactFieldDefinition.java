@@ -15,12 +15,12 @@ import lombok.Setter;
 @AllArgsConstructor
 public class ArtifactFieldDefinition {
 
-    private UUID id;
-    private ArtifactType artifactType;
-    private String fieldKey;
-    private String displayName;
-    private ArtifactFieldType fieldType;
-    private Boolean required;
-    private Boolean systemField;
-    private Integer sortOrder;
+  private UUID id;
+  private ArtifactType artifactType;
+  private String fieldKey;
+  private String displayName;
+  private ArtifactFieldType fieldType;
+  private Boolean required;
+  private Boolean systemField;
+  private Integer sortOrder;
 }

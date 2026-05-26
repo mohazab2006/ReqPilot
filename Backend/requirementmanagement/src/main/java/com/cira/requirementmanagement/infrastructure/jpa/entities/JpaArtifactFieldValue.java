@@ -26,29 +26,27 @@ import tools.jackson.databind.JsonNode;
 @AllArgsConstructor
 @Entity
 @Table(
-        name = "artifact_field_value",
-        uniqueConstraints = {
-                @UniqueConstraint(
-                        name = "uq_artifact_field_value_artifact_definition",
-                        columnNames = {"artifact_id", "field_definition_id"}
-                )
-        }
-)
+    name = "artifact_field_value",
+    uniqueConstraints = {
+      @UniqueConstraint(
+          name = "uq_artifact_field_value_artifact_definition",
+          columnNames = {"artifact_id", "field_definition_id"})
+    })
 public class JpaArtifactFieldValue {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.UUID)
-    private UUID id;
+  @Id
+  @GeneratedValue(strategy = GenerationType.UUID)
+  private UUID id;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "artifact_id", nullable = false)
-    private JpaArtifact artifact;
+  @ManyToOne(optional = false)
+  @JoinColumn(name = "artifact_id", nullable = false)
+  private JpaArtifact artifact;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "field_definition_id", nullable = false)
-    private JpaArtifactFieldDefinition fieldDefinition;
+  @ManyToOne(optional = false)
+  @JoinColumn(name = "field_definition_id", nullable = false)
+  private JpaArtifactFieldDefinition fieldDefinition;
 
-    @JdbcTypeCode(SqlTypes.JSON)
-    @Column(nullable = false, columnDefinition = "jsonb")
-    private JsonNode value;
+  @JdbcTypeCode(SqlTypes.JSON)
+  @Column(nullable = false, columnDefinition = "jsonb")
+  private JsonNode value;
 }

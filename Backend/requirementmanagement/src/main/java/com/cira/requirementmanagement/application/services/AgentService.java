@@ -1,5 +1,5 @@
 package com.cira.requirementmanagement.application.services;
 
 public interface AgentService {
-    public String askAi(String question);
+  public String askAi(String question);
 }

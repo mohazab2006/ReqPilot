@@ -8,10 +8,10 @@ import org.springframework.stereotype.Component;
 @Component
 @AllArgsConstructor
 public class IngestArtifactsImpl implements IngestArtifacts {
-    private final AiIntegrationFacade aiIntegrationFacade;
+  private final AiIntegrationFacade aiIntegrationFacade;
 
-    @Override
-    public boolean ingestArtifacts() {
-        return this.aiIntegrationFacade.ingestArtifacts();
-    }
+  @Override
+  public boolean ingestArtifacts() {
+    return this.aiIntegrationFacade.ingestArtifacts();
+  }
 }

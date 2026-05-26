@@ -5,5 +5,5 @@ import com.cira.requirementmanagement.domain.artifactmanagement.entities.Artifac
 import java.util.List;
 
 public interface ArtifactManagementRepository {
-    List<ArtifactType> getAllArtifactTypes();
+  List<ArtifactType> getAllArtifactTypes();
 }

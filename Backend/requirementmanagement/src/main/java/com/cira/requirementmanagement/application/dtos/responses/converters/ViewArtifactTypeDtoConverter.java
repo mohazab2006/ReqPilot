@@ -8,5 +8,5 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface ViewArtifactTypeDtoConverter {
-    public List<ViewArtifactTypeDTO> convert(List<ArtifactType> artifactTypes);
+  public List<ViewArtifactTypeDTO> convert(List<ArtifactType> artifactTypes);
 }

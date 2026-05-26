@@ -15,8 +15,8 @@ import lombok.Setter;
 @AllArgsConstructor
 public class Project {
 
-    private UUID id;
-    private String name;
-    private String projectKey;
-    private Instant createdAt;
+  private UUID id;
+  private String name;
+  private String projectKey;
+  private Instant createdAt;
 }

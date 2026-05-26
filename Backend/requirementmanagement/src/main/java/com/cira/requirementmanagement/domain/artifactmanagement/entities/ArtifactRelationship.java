@@ -15,11 +15,11 @@ import lombok.Setter;
 @AllArgsConstructor
 public class ArtifactRelationship {
 
-    private UUID id;
-    private Project project;
-    private Artifact sourceArtifact;
-    private Artifact targetArtifact;
-    private ArtifactRelationshipType relationshipType;
-    private Instant createdAt;
-    private String createdBy;
+  private UUID id;
+  private Project project;
+  private Artifact sourceArtifact;
+  private Artifact targetArtifact;
+  private ArtifactRelationshipType relationshipType;
+  private Instant createdAt;
+  private String createdBy;
 }

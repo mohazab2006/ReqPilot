@@ -14,11 +14,11 @@ import lombok.Setter;
 @AllArgsConstructor
 public class ArtifactRelationshipType {
 
-    private UUID id;
-    private Project project;
-    private String name;
-    private String forwardLabel;
-    private String reverseLabel;
-    private Boolean directional;
-    private Boolean systemType;
+  private UUID id;
+  private Project project;
+  private String name;
+  private String forwardLabel;
+  private String reverseLabel;
+  private Boolean directional;
+  private Boolean systemType;
 }

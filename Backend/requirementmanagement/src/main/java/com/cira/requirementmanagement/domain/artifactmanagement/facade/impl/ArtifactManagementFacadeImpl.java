@@ -10,10 +10,10 @@ import org.springframework.stereotype.Component;
 @Component
 @AllArgsConstructor
 public class ArtifactManagementFacadeImpl implements ArtifactManagementFacade {
-    private final ArtifactManagementRepository artifactManagementRepository;
-    
-    @Override
-    public List<ArtifactType> getAllArtifactTypes() {
-        return this.artifactManagementRepository.getAllArtifactTypes();
-    }
+  private final ArtifactManagementRepository artifactManagementRepository;
+
+  @Override
+  public List<ArtifactType> getAllArtifactTypes() {
+    return this.artifactManagementRepository.getAllArtifactTypes();
+  }
 }
