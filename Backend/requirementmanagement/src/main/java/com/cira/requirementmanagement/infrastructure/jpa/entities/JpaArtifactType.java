@@ -67,7 +67,7 @@ public class JpaArtifactType {
           mappedBy = "artifactType"
   )
   @Builder.Default
-  private List<JpaArtifactFieldDefinition> fields = new ArrayList<>();
+  private List<JpaArtifactFieldDefinition> artifactFieldDefinitions = new ArrayList<>();
 
   @PrePersist
   void prePersist() {

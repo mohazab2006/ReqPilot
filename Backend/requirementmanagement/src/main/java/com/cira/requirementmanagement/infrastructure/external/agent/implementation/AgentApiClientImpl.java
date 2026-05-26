@@ -1,6 +1,7 @@
 package com.cira.requirementmanagement.infrastructure.external.agent.implementation;
 
 import com.cira.requirementmanagement.infrastructure.external.agent.AgentApiClient;
+import com.cira.requirementmanagement.infrastructure.external.dtos.AskAIRequestDTO;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.client.WebClient;
@@ -8,7 +9,9 @@ import org.springframework.web.reactive.function.client.WebClient;
 @Component
 @AllArgsConstructor
 public class AgentApiClientImpl implements AgentApiClient {
-  private static final String BASE_URL = "http://localhost:8081/api";
+  private static final String BASE_URL = "http://localhost:8001/api";
+  private static final int DEFAULT_TOP_K = 5;
+
   private final WebClient webClient;
 
   @Override
@@ -20,7 +23,7 @@ public class AgentApiClientImpl implements AgentApiClient {
           this.webClient
               .post()
               .uri(url)
-              .bodyValue(question)
+              .bodyValue(new AskAIRequestDTO(question, DEFAULT_TOP_K))
               .retrieve()
               .bodyToMono(String.class)
               .block();

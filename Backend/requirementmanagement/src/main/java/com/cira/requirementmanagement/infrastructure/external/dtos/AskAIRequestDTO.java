@@ -1,4 +1,3 @@
 package com.cira.requirementmanagement.infrastructure.external.dtos;
 
-public class AskAIRequestDTO {
-}
+public record AskAIRequestDTO(String message, int top_k) {}

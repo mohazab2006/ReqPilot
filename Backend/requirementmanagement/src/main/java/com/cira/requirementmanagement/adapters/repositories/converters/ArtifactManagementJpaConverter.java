@@ -8,5 +8,5 @@ import java.util.List;
 
 @Mapper(componentModel = "spring")
 public interface ArtifactManagementJpaConverter {
-    public List<ArtifactType> convert(List<JpaArtifactType> jpaArtifactTypes);
+    List<ArtifactType> convert(List<JpaArtifactType> jpaArtifactTypes);
 }
