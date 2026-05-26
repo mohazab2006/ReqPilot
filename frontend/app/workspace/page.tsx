@@ -1,10 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import AiChat, { type AiContextStatus } from "@/app/components/AiChat";
 import AppShell from "@/app/components/AppShell";
 import MetricStrip from "@/app/components/MetricStrip";
-import { mockArtifacts, mockArtifactTypes } from "@/app/lib/mockData";
+import { demoArtifacts, demoArtifactTypes, demoRelationships } from "@/app/lib/mockData";
 
 const focusItems = [
   "Build the artifact register",
@@ -53,22 +53,62 @@ const aiContextMetric: Record<AiContextStatus, { value: string; detail: string }
   },
 };
 
+const CONTEXT_STATUS_STORAGE_KEY = "reqspace-ai-context-status";
+const CONTEXT_UPDATED_EVENT = "reqspace-ai-context-updated";
+
+function loadAiContextStatus(): AiContextStatus {
+  if (typeof window === "undefined") {
+    return "not-synced";
+  }
+
+  const status = window.localStorage.getItem(CONTEXT_STATUS_STORAGE_KEY);
+  if (
+    status === "not-synced" ||
+    status === "syncing" ||
+    status === "ready" ||
+    status === "empty" ||
+    status === "error"
+  ) {
+    return status;
+  }
+
+  return "not-synced";
+}
+
 export default function WorkspacePage() {
   const [aiContextStatus, setAiContextStatus] =
-    useState<AiContextStatus>("not-synced");
+    useState<AiContextStatus>(loadAiContextStatus);
+
+  useEffect(() => {
+    function handleContextUpdate() {
+      setAiContextStatus(loadAiContextStatus());
+    }
+
+    window.addEventListener(CONTEXT_UPDATED_EVENT, handleContextUpdate);
+    window.addEventListener("storage", handleContextUpdate);
+
+    return () => {
+      window.removeEventListener(CONTEXT_UPDATED_EVENT, handleContextUpdate);
+      window.removeEventListener("storage", handleContextUpdate);
+    };
+  }, []);
   const metrics = useMemo(
     () => [
       {
         label: "Artifacts",
-        value: String(mockArtifacts.length),
-        detail: "No local artifacts yet",
+        value: String(demoArtifacts.length),
+        detail: "Seeded demo items",
       },
       {
         label: "Types",
-        value: String(mockArtifactTypes.length),
-        detail: "Waiting for backend data",
+        value: String(demoArtifactTypes.length),
+        detail: "Requirement, issue, test",
       },
-      { label: "Open reviews", value: "0", detail: "Nothing queued yet" },
+      {
+        label: "Links",
+        value: String(demoRelationships.length),
+        detail: "Traceability records",
+      },
       { label: "AI context", ...aiContextMetric[aiContextStatus] },
     ],
     [aiContextStatus]
