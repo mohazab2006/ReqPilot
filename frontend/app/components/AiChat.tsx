@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useMemo, useState } from "react";
 import { askAi, ingestArtifacts } from "@/app/lib/api";
 
 type ChatMessage = {
@@ -22,16 +22,51 @@ const starterPrompts = [
   "Suggest next review",
 ];
 
+const CHAT_STORAGE_KEY = "reqspace-ai-chat-messages";
+const CONTEXT_STATUS_STORAGE_KEY = "reqspace-ai-context-status";
+const CHAT_UPDATED_EVENT = "reqspace-ai-chat-updated";
+const CONTEXT_UPDATED_EVENT = "reqspace-ai-context-updated";
+
+const defaultMessages: ChatMessage[] = [
+  {
+    id: "welcome",
+    role: "assistant",
+    content:
+      "Ask me about requirements, artifact history, traceability, or project context.",
+  },
+];
+
+function loadStoredMessages() {
+  if (typeof window === "undefined") {
+    return defaultMessages;
+  }
+
+  const storedMessages = window.localStorage.getItem(CHAT_STORAGE_KEY);
+  if (!storedMessages) {
+    return defaultMessages;
+  }
+
+  try {
+    const parsed = JSON.parse(storedMessages) as ChatMessage[];
+    return Array.isArray(parsed) && parsed.length > 0 ? parsed : defaultMessages;
+  } catch {
+    return defaultMessages;
+  }
+}
+
+function persistMessages(messages: ChatMessage[]) {
+  window.localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages));
+  window.dispatchEvent(new Event(CHAT_UPDATED_EVENT));
+}
+
+function persistContextStatus(status: AiContextStatus) {
+  window.localStorage.setItem(CONTEXT_STATUS_STORAGE_KEY, status);
+  window.dispatchEvent(new Event(CONTEXT_UPDATED_EVENT));
+}
+
 export default function AiChat({ variant, onContextStatusChange }: AiChatProps) {
   const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      content:
-        "Ask me about requirements, artifact history, traceability, or project context.",
-    },
-  ]);
+  const [messages, setMessages] = useState<ChatMessage[]>(loadStoredMessages);
   const [isLoading, setIsLoading] = useState(false);
   const [isIndexing, setIsIndexing] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +77,33 @@ export default function AiChat({ variant, onContextStatusChange }: AiChatProps) 
     [variant]
   );
 
+  useEffect(() => {
+    function handleStoredChatUpdate() {
+      setMessages(loadStoredMessages());
+    }
+
+    window.addEventListener(CHAT_UPDATED_EVENT, handleStoredChatUpdate);
+    window.addEventListener("storage", handleStoredChatUpdate);
+
+    return () => {
+      window.removeEventListener(CHAT_UPDATED_EVENT, handleStoredChatUpdate);
+      window.removeEventListener("storage", handleStoredChatUpdate);
+    };
+  }, []);
+
+  function updateMessages(updater: (current: ChatMessage[]) => ChatMessage[]) {
+    setMessages((current) => {
+      const nextMessages = updater(current);
+      persistMessages(nextMessages);
+      return nextMessages;
+    });
+  }
+
+  function updateContextStatus(status: AiContextStatus) {
+    persistContextStatus(status);
+    onContextStatusChange?.(status);
+  }
+
   async function sendQuestion(rawQuestion: string) {
     const question = rawQuestion.trim();
     if (!question || isLoading) {
@@ -50,7 +112,7 @@ export default function AiChat({ variant, onContextStatusChange }: AiChatProps) 
 
     setError(null);
     setInput("");
-    setMessages((current) => [
+    updateMessages((current) => [
       ...current,
       { id: crypto.randomUUID(), role: "user", content: question },
     ]);
@@ -58,7 +120,7 @@ export default function AiChat({ variant, onContextStatusChange }: AiChatProps) 
 
     try {
       const response = await askAi(question);
-      setMessages((current) => [
+      updateMessages((current) => [
         ...current,
         {
           id: crypto.randomUUID(),
@@ -85,13 +147,13 @@ export default function AiChat({ variant, onContextStatusChange }: AiChatProps) 
   async function handleIndexArtifacts() {
     setError(null);
     setIsIndexing(true);
-    onContextStatusChange?.("syncing");
+    updateContextStatus("syncing");
 
     try {
       const result = await ingestArtifacts();
 
       if (!result.ok) {
-        onContextStatusChange?.("error");
+        updateContextStatus("error");
         throw new Error("Project context sync failed.");
       }
 
@@ -105,8 +167,8 @@ export default function AiChat({ variant, onContextStatusChange }: AiChatProps) 
         (result.documentsIndexed ?? 0) === 0 &&
         (result.chunksIndexed ?? 0) === 0;
 
-      onContextStatusChange?.(isEmpty ? "empty" : "ready");
-      setMessages((current) => [
+      updateContextStatus(isEmpty ? "empty" : "ready");
+      updateMessages((current) => [
         ...current,
         {
           id: crypto.randomUUID(),
@@ -117,7 +179,7 @@ export default function AiChat({ variant, onContextStatusChange }: AiChatProps) 
         },
       ]);
     } catch (requestError) {
-      onContextStatusChange?.("error");
+      updateContextStatus("error");
       setError(
         requestError instanceof Error
           ? requestError.message

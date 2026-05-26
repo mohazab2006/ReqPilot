@@ -50,8 +50,103 @@ def test_chat_with_project_returns_no_context_answer(monkeypatch):
         chat.chat_with_project(project_id, ChatRequest(message="unrelated question"))
     )
 
-    assert result["answer"] == "I could not find enough project context to answer that."
+    assert "RAG index needs artifact content" in result["answer"]
+    assert "Sync AI Context" in result["answer"]
     assert result["sources"] == []
+
+
+def test_chat_with_project_answers_greeting_without_search(monkeypatch):
+    project_id = UUID("00000000-0000-0000-0000-000000000003")
+
+    async def fail_search_project_chunks(_received_project_id, _request):
+        raise AssertionError("Greeting should not trigger project search.")
+
+    monkeypatch.setattr(chat, "search_project_chunks", fail_search_project_chunks)
+
+    result = asyncio.run(chat.chat_with_project(project_id, ChatRequest(message="hi")))
+
+    assert "Hi." in result["answer"]
+    assert "requirements" in result["answer"]
+    assert result["sources"] == []
+
+
+def test_chat_with_project_explains_missing_work_summary_context(monkeypatch):
+    project_id = UUID("00000000-0000-0000-0000-000000000003")
+
+    async def fake_search_project_chunks(received_project_id, request):
+        assert received_project_id == project_id
+        assert request.query == "what are we working on"
+        return {
+            "query": request.query,
+            "top_k": request.top_k,
+            "results": [],
+        }
+
+    monkeypatch.setattr(chat, "search_project_chunks", fake_search_project_chunks)
+
+    result = asyncio.run(
+        chat.chat_with_project(project_id, ChatRequest(message="what are we working on"))
+    )
+
+    assert "intended workflow" in result["answer"]
+    assert "Sync AI Context" in result["answer"]
+    assert result["sources"] == []
+
+
+def test_chat_with_project_explains_missing_review_context(monkeypatch):
+    project_id = UUID("00000000-0000-0000-0000-000000000003")
+
+    async def fake_search_project_chunks(received_project_id, request):
+        assert received_project_id == project_id
+        assert request.query == "find duplicate requirements"
+        return {
+            "query": request.query,
+            "top_k": request.top_k,
+            "results": [],
+        }
+
+    monkeypatch.setattr(chat, "search_project_chunks", fake_search_project_chunks)
+
+    result = asyncio.run(
+        chat.chat_with_project(project_id, ChatRequest(message="find duplicate requirements"))
+    )
+
+    assert "duplicate wording" in result["answer"]
+    assert "missing traceability" in result["answer"]
+    assert result["sources"] == []
+
+
+def test_chat_with_project_replaces_weak_llm_answer(monkeypatch):
+    project_id = UUID("00000000-0000-0000-0000-000000000003")
+
+    async def fake_search_project_chunks(_received_project_id, _request):
+        return {
+            "query": "login timeout",
+            "top_k": 5,
+            "results": [
+                {
+                    "document_id": "00000000-0000-0000-0000-000000000001",
+                    "chunk_id": "00000000-0000-0000-0000-000000000002",
+                    "title": "Authentication",
+                    "content": "Artifact: REQ-1\nTitle: Login timeout",
+                    "source_type": "artifact",
+                    "source_id": None,
+                    "score": 0.91,
+                    "metadata": {},
+                }
+            ],
+        }
+
+    async def fake_create_chat_response(_messages):
+        return "idk"
+
+    monkeypatch.setattr(chat, "search_project_chunks", fake_search_project_chunks)
+    monkeypatch.setattr(chat, "create_chat_response", fake_create_chat_response)
+
+    result = asyncio.run(chat.chat_with_project(project_id, ChatRequest(message="login timeout")))
+
+    assert result["answer"] != "idk"
+    assert "RAG index needs artifact content" in result["answer"]
 
 
 def test_chat_with_project_returns_answer_and_sources(monkeypatch):

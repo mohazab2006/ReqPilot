@@ -1,11 +1,14 @@
 import {
+  demoArtifacts,
+  demoArtifactTypes,
+  demoRelationships,
   type Artifact,
   type ArtifactType,
   type Relationship,
 } from "@/app/lib/mockData";
 
 const API_BASE_URL =
-  process.env.NEXT_PUBLIC_BACKEND_URL ?? "http://localhost:8080";
+  process.env.NEXT_PUBLIC_BACKEND_URL ?? "/api/backend";
 
 type ArtifactResponse = Partial<Artifact> & {
   artifactNumber?: string;
@@ -125,9 +128,10 @@ export async function getArtifactTypes(): Promise<ArtifactType[]> {
       throw new Error(`Artifact type request failed with status ${response.status}`);
     }
 
-    return ((await response.json()) as ArtifactType[] | null) ?? [];
+    const artifactTypes = ((await response.json()) as ArtifactType[] | null) ?? [];
+    return artifactTypes.length > 0 ? artifactTypes : demoArtifactTypes;
   } catch {
-    return [];
+    return demoArtifactTypes;
   }
 }
 
@@ -142,9 +146,10 @@ export async function getArtifacts(): Promise<Artifact[]> {
     }
 
     const artifacts = ((await response.json()) as ArtifactResponse[] | null) ?? [];
-    return artifacts.map(normalizeArtifact);
+    const normalizedArtifacts = artifacts.map(normalizeArtifact);
+    return normalizedArtifacts.length > 0 ? normalizedArtifacts : demoArtifacts;
   } catch {
-    return [];
+    return demoArtifacts;
   }
 }
 
@@ -276,9 +281,10 @@ export async function getRelationships(): Promise<Relationship[]> {
 
     const relationships =
       ((await response.json()) as RelationshipResponse[] | null) ?? [];
-    return relationships.map(normalizeRelationship);
+    const normalizedRelationships = relationships.map(normalizeRelationship);
+    return normalizedRelationships.length > 0 ? normalizedRelationships : demoRelationships;
   } catch {
-    return [];
+    return demoRelationships;
   }
 }
 
@@ -299,9 +305,10 @@ export async function getArtifactRelationships(
 
     const relationships =
       ((await response.json()) as RelationshipResponse[] | null) ?? [];
-    return relationships.map(normalizeRelationship);
+    const normalizedRelationships = relationships.map(normalizeRelationship);
+    return normalizedRelationships.length > 0 ? normalizedRelationships : demoRelationships;
   } catch {
-    return [];
+    return demoRelationships;
   }
 }
 
