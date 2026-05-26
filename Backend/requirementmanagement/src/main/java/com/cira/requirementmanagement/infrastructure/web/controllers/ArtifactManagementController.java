@@ -5,6 +5,8 @@ import com.cira.requirementmanagement.application.dtos.responses.ViewArtifactTyp
 import com.cira.requirementmanagement.application.usecases.ViewAllArtifactTypes;
 import java.util.List;
 import java.util.UUID;
+
+import com.cira.requirementmanagement.application.usecases.ViewAllArtifacts;
 import lombok.AllArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,12 +22,18 @@ import org.springframework.web.bind.annotation.RestController;
 @AllArgsConstructor
 public class ArtifactManagementController {
   private final ViewAllArtifactTypes viewAllArtifactTypes;
+  private final ViewAllArtifacts viewAllArtifacts;
 
   @GetMapping("artifact/all/type/{artifactType}")
   public ResponseEntity<List<ViewArtifactDTO>> viewAllArtifactsOfType(
       @PathVariable String artifactType) {
     // TODO
     return ResponseEntity.ok(null);
+  }
+
+  @GetMapping("artifact/all")
+  public ResponseEntity<List<ViewArtifactDTO>> viewAllArtifacts() {
+    return ResponseEntity.ok(this.viewAllArtifacts.viewAllArtifacts());
   }
 
   @GetMapping("artifact/all/titles")
