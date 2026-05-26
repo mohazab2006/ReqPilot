@@ -6,13 +6,16 @@ import com.cira.requirementmanagement.application.usecases.ViewAllArtifactTypes;
 import com.cira.requirementmanagement.domain.artifactmanagement.entities.ArtifactType;
 import com.cira.requirementmanagement.domain.artifactmanagement.facade.ArtifactManagementFacade;
 import java.util.List;
+
+import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Component;
 
 @Component
+@AllArgsConstructor
 public class ViewAllArtifactTypesImpl implements ViewAllArtifactTypes {
-    private ArtifactManagementFacade artifactManagementFacade;
+    private final ArtifactManagementFacade artifactManagementFacade;
 
-    private ViewArtifactTypeDtoConverter viewArtifactTypeDtoConverter;
+    private final ViewArtifactTypeDtoConverter viewArtifactTypeDtoConverter;
 
     @Override
     public List<ViewArtifactTypeDTO> getArtifactTypes() {

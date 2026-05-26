@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 public class ArtifactManagementJpaAdapter implements ArtifactManagementRepository {
     private final JpaArtifactTypeRepository jpaArtifactTypeRepository;
 
-    private ArtifactManagementJpaConverter artifactManagementJpaConverter;
+    private final ArtifactManagementJpaConverter artifactManagementJpaConverter;
 
     @Override
     public List<ArtifactType> getAllArtifactTypes() {
