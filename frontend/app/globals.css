@@ -129,6 +129,8 @@ body {
 .dashboard-card span {
   color: #6b7280;
   font-size: 14px;
+}
+
 .page-header {
   margin-bottom: 24px;
 }
@@ -271,5 +273,4 @@ body {
 
 .artifact-table tr:hover {
   background: #f9fafb;
-}
 }

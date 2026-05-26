@@ -45,3 +45,18 @@ def check_database() -> dict:
             "pgvector_enabled": False,
             "error": str(exc),
         }
+
+
+def get_single_project_id() -> str:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT id FROM project ORDER BY created_at, id LIMIT 2")
+            rows = cursor.fetchall()
+
+    if not rows:
+        raise ValueError("No project exists in the database.")
+
+    if len(rows) > 1:
+        raise ValueError("More than one project exists. Use the project-scoped endpoint.")
+
+    return str(rows[0]["id"])

@@ -48,3 +48,27 @@ async def create_embedding(text: str) -> list[float]:
         )
 
     return [float(value) for value in embedding]
+
+
+async def create_chat_response(messages: list[dict[str, str]]) -> str:
+    async with httpx.AsyncClient(base_url=settings.ollama_base_url, timeout=120.0) as client:
+        response = await client.post(
+            "/api/chat",
+            json={
+                "model": settings.ai_chat_model,
+                "messages": messages,
+                "stream": False,
+            },
+        )
+        response.raise_for_status()
+        data = response.json()
+
+    message = data.get("message")
+    if not isinstance(message, dict):
+        raise ValueError("Ollama chat response did not include a message object.")
+
+    content = message.get("content")
+    if not isinstance(content, str):
+        raise ValueError("Ollama chat response did not include message content.")
+
+    return content.strip()

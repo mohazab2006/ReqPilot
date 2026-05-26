@@ -19,4 +19,3 @@
 # UC-011: Remove relationship between artifacts
 
 # UC-012: Ask AI
-# UC-013: Verify artifact creation with Ai

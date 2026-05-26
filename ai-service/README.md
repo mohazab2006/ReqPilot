@@ -27,6 +27,15 @@ FastAPI service for local RAG over project artifacts.
 - Returns matching chunks with source document references
 - Reads only from `ai_documents`, `ai_chunks`, and `ai_embeddings`
 
+## Phase 4 Features
+
+- `POST /api/projects/{project_id}/chat`
+- Retrieves relevant project chunks with semantic search
+- Builds a grounded RAG prompt
+- Calls the local Ollama chat model
+- Returns an answer with source references
+- Refuses to invent project facts when no context is found
+
 ## Local Setup
 
 From `ai-service/`:
@@ -70,12 +79,34 @@ Ingest artifacts for a project:
 curl -X POST http://localhost:8001/api/projects/<project_id>/ingest/artifacts
 ```
 
+For the hackathon single-project setup, the AI service can auto-use the only project:
+
+```bash
+curl -X POST http://localhost:8001/api/ingest/artifacts
+```
+
 Search indexed project context:
 
 ```bash
 curl -X POST http://localhost:8001/api/projects/<project_id>/search \
   -H "Content-Type: application/json" \
   -d '{"query":"login timeout behavior","top_k":5}'
+```
+
+Ask the project AI:
+
+```bash
+curl -X POST http://localhost:8001/api/projects/<project_id>/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Which artifacts mention login timeout?","top_k":5}'
+```
+
+Hackathon single-project shortcut:
+
+```bash
+curl -X POST http://localhost:8001/api/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message":"Which artifacts mention login timeout?","top_k":5}'
 ```
 
 The service expects:
