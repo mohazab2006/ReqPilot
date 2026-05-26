@@ -14,6 +14,52 @@ Frontend configuration:
 NEXT_PUBLIC_BACKEND_URL=http://localhost:8080
 ```
 
+## Browser CORS Requirement
+
+The frontend runs on:
+
+```text
+http://localhost:3000
+```
+
+Spring Boot must allow browser requests from that origin during local
+development. If CORS is missing, curl/Postman can work while the frontend shows
+blank data or `Failed to fetch`.
+
+Minimum local CORS expectation:
+
+```text
+Allowed origin: http://localhost:3000
+Allowed methods: GET, POST, PUT, DELETE, OPTIONS
+Allowed headers: Content-Type, Authorization
+```
+
+## Backend-to-AI URL Requirement
+
+Spring Boot forwards AI requests to FastAPI.
+
+When Spring Boot runs locally with `bootRun`, this works:
+
+```text
+http://localhost:8001/api
+```
+
+When Spring Boot runs inside Docker, `localhost` means the backend container,
+not the host machine. In that case use one of these:
+
+```text
+http://host.docker.internal:8001/api
+```
+
+or, if both services are on the same Docker network:
+
+```text
+http://ai-service:8001/api
+```
+
+The AI base URL should ideally be configurable with an environment variable
+instead of hardcoded.
+
 ## Current Working Endpoints
 
 These are already wired and tested:

@@ -144,6 +144,22 @@ Test health:
 curl http://localhost:8001/health
 ```
 
+Healthy output should include:
+
+```json
+{
+  "status": "ok",
+  "ollama": {
+    "chat_model_available": true,
+    "embedding_model_available": true
+  }
+}
+```
+
+If `status` is `degraded`, read the `database` and `ollama` blocks first. The
+most common causes are Postgres not running, Liquibase migrations not run, or
+Ollama models still downloading.
+
 Ingest artifacts for a project:
 
 ```bash
@@ -237,6 +253,55 @@ Ollama error: ...
 ```
 
 Ollama is not ready or the model download is not complete.
+
+```text
+Invalid HTTP request received.
+```
+
+This is usually Postman using `https://localhost:8001` instead of
+`http://localhost:8001`, or sending a malformed request.
+
+```text
+422 Unprocessable Entity
+```
+
+FastAPI received the request, but the JSON body does not match the endpoint.
+For `/api/chat`, use:
+
+```json
+{
+  "message": "hello",
+  "top_k": 5
+}
+```
+
+Use Postman Body -> raw -> JSON and set:
+
+```text
+Content-Type: application/json
+```
+
+```text
+Backend can call AI when running locally, but not from Docker.
+```
+
+If Spring Boot runs directly on the host, this works:
+
+```text
+http://localhost:8001/api
+```
+
+If Spring Boot runs inside Docker and AI runs on the host, use:
+
+```text
+http://host.docker.internal:8001/api
+```
+
+If Spring Boot and AI run in the same Docker network, use the AI service name:
+
+```text
+http://ai-service:8001/api
+```
 
 The service expects:
 
