@@ -1,35 +1,23 @@
-import Navbar from "@/app/components/Navbar";
-import DashboardCard from "@/app/components/DashboardCard";
 import ArtifactTable from "@/app/components/ArtifactTable";
+import AppShell from "@/app/components/AppShell";
+import MetricStrip from "@/app/components/MetricStrip";
+import { mockArtifacts, mockArtifactTypes } from "@/app/lib/mockData";
 
-type ProjectDashboardPageProps = {
-  params: {
-    projectId: string;
-  };
-};
+const metrics = [
+  { label: "Artifacts", value: String(mockArtifacts.length), detail: "Total tracked items" },
+  { label: "Artifact Types", value: String(mockArtifactTypes.length), detail: "Defined templates" },
+  { label: "High Priority", value: "0", detail: "Need attention" },
+  { label: "Recently Changed", value: "0", detail: "Updated this week" },
+];
 
-export default function ProjectDashboardPage({
-  params,
-}: ProjectDashboardPageProps) {
+export default function ProjectDashboardPage() {
   return (
-    <main className="dashboard-page">
-      <Navbar />
-
-      <section className="dashboard-content">
-        <h1>Project Dashboard</h1>
-        <p className="dashboard-subtitle">
-          Viewing artifacts for project: {params.projectId}
-        </p>
-
-        <div className="card-grid">
-          <DashboardCard title="Artifacts" value="24" description="Total artifacts" />
-          <DashboardCard title="Artifact Types" value="5" description="Defined templates" />
-          <DashboardCard title="High Priority" value="7" description="Need attention" />
-          <DashboardCard title="Recently Changed" value="9" description="Updated this week" />
-        </div>
-
-        <ArtifactTable />
-      </section>
-    </main>
+    <AppShell
+      title="Dashboard"
+      subtitle="Project health, recent changes, and artifact activity."
+    >
+      <MetricStrip metrics={metrics} />
+      <ArtifactTable />
+    </AppShell>
   );
 }

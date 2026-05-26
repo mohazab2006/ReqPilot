@@ -15,13 +15,14 @@ export default function LoginForm() {
     localStorage.setItem("isLoggedIn", "true");
     localStorage.setItem("userEmail", email);
 
-    router.push("/projects");
+    router.push("/workspace");
   }
 
   return (
     <form className="login-card" onSubmit={handleSubmit}>
-      <h1>Login</h1>
-      <p>Sign in to continue to your dashboard.</p>
+      <p className="eyebrow">ReqSpace</p>
+      <h1>Welcome back</h1>
+      <p>Sign in to open your project workspace and AI assistant.</p>
 
       <label>
         Email
