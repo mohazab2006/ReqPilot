@@ -7,7 +7,7 @@ type ArtifactEditModalProps = {
   artifact: Artifact | null;
   isOpen: boolean;
   onClose: () => void;
-  onSave: (artifact: Artifact) => void;
+  onSave: (artifact: Artifact) => Promise<void>;
 };
 
 const priorities: Artifact["priority"][] = ["Critical", "High", "Medium", "Low"];
@@ -34,18 +34,31 @@ export default function ArtifactEditModal({
   onSave,
 }: ArtifactEditModalProps) {
   const [draft, setDraft] = useState<Artifact>(() => artifact ?? createEmptyArtifact());
+  const [isSaving, setIsSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   if (!isOpen) {
     return null;
   }
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    onSave({
-      ...draft,
-      changed: "Just now",
-    });
-    onClose();
+    setIsSaving(true);
+    setError(null);
+
+    try {
+      await onSave({
+        ...draft,
+        changed: "Just now",
+      });
+      onClose();
+    } catch (saveError) {
+      setError(
+        saveError instanceof Error ? saveError.message : "Could not save artifact."
+      );
+    } finally {
+      setIsSaving(false);
+    }
   }
 
   return (
@@ -55,12 +68,18 @@ export default function ArtifactEditModal({
           <div>
             <p className="eyebrow">Artifact editor</p>
             <h2>{artifact ? `Edit ${artifact.key}` : "Create artifact"}</h2>
-            <p>Local draft only until backend artifact endpoints are connected.</p>
+            <p>Saved locally now. Backend persistence connects when artifact endpoints are ready.</p>
           </div>
           <button className="icon-button" type="button" onClick={onClose}>
             Close
           </button>
         </div>
+
+        {error ? (
+          <div className="notice-state error-state" role="alert">
+            {error}
+          </div>
+        ) : null}
 
         <form className="edit-form" onSubmit={handleSubmit}>
           <label className="field-block field-span-2">
@@ -153,8 +172,8 @@ export default function ArtifactEditModal({
             <button className="secondary-button" type="button" onClick={onClose}>
               Cancel
             </button>
-            <button className="primary-button" type="submit">
-              Save draft
+            <button className="primary-button" type="submit" disabled={isSaving}>
+              {isSaving ? "Saving" : "Save draft"}
             </button>
           </div>
         </form>

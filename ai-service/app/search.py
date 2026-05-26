@@ -25,7 +25,31 @@ class SearchResult(BaseModel):
     metadata: dict[str, Any]
 
 
+def project_has_indexed_embeddings(project_id: UUID) -> bool:
+    with get_connection() as connection:
+        with connection.cursor() as cursor:
+            cursor.execute(
+                """
+                SELECT EXISTS (
+                    SELECT 1
+                    FROM ai_embeddings
+                    WHERE project_id = %s
+                      AND model = %s
+                ) AS has_embeddings
+                """,
+                (project_id, settings.ai_embedding_model),
+            )
+            return bool(cursor.fetchone()["has_embeddings"])
+
+
 async def search_project_chunks(project_id: UUID, request: SearchRequest) -> dict[str, Any]:
+    if not project_has_indexed_embeddings(project_id):
+        return {
+            "query": request.query,
+            "top_k": request.top_k,
+            "results": [],
+        }
+
     query_embedding = await create_embedding(request.query)
     query_vector = vector_literal(query_embedding)
 

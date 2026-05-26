@@ -1,19 +1,15 @@
-import AiChat from "@/app/components/AiChat";
+"use client";
+
+import { useMemo, useState } from "react";
+import AiChat, { type AiContextStatus } from "@/app/components/AiChat";
 import AppShell from "@/app/components/AppShell";
 import MetricStrip from "@/app/components/MetricStrip";
 import { mockArtifacts, mockArtifactTypes } from "@/app/lib/mockData";
 
-const metrics = [
-  { label: "Artifacts", value: String(mockArtifacts.length), detail: "No local artifacts yet" },
-  { label: "Types", value: String(mockArtifactTypes.length), detail: "Waiting for backend data" },
-  { label: "Open reviews", value: "0", detail: "Nothing queued yet" },
-  { label: "AI context", value: "Ready", detail: "Sync artifacts before asking" },
-];
-
 const focusItems = [
-  "Create first artifacts",
-  "Define artifact types",
-  "Sync AI context",
+  "Build the artifact register",
+  "Shape project templates",
+  "Prepare AI context",
 ];
 
 const quickLinks = [
@@ -34,7 +30,50 @@ const quickLinks = [
   },
 ];
 
+const aiContextMetric: Record<AiContextStatus, { value: string; detail: string }> = {
+  "not-synced": {
+    value: "Not synced",
+    detail: "Sync artifacts before asking",
+  },
+  syncing: {
+    value: "Syncing",
+    detail: "Indexing project context",
+  },
+  ready: {
+    value: "Ready",
+    detail: "Project context is searchable",
+  },
+  empty: {
+    value: "Empty",
+    detail: "No artifacts were indexed",
+  },
+  error: {
+    value: "Error",
+    detail: "Could not sync context",
+  },
+};
+
 export default function WorkspacePage() {
+  const [aiContextStatus, setAiContextStatus] =
+    useState<AiContextStatus>("not-synced");
+  const metrics = useMemo(
+    () => [
+      {
+        label: "Artifacts",
+        value: String(mockArtifacts.length),
+        detail: "No local artifacts yet",
+      },
+      {
+        label: "Types",
+        value: String(mockArtifactTypes.length),
+        detail: "Waiting for backend data",
+      },
+      { label: "Open reviews", value: "0", detail: "Nothing queued yet" },
+      { label: "AI context", ...aiContextMetric[aiContextStatus] },
+    ],
+    [aiContextStatus]
+  );
+
   return (
     <AppShell
       title="Home"
@@ -68,7 +107,10 @@ export default function WorkspacePage() {
             </div>
           </div>
 
-          <AiChat variant="home" />
+          <AiChat
+            variant="home"
+            onContextStatusChange={setAiContextStatus}
+          />
         </section>
 
         <MetricStrip metrics={metrics} />

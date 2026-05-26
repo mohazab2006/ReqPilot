@@ -34,6 +34,14 @@ async def create_embedding(text: str) -> list[float]:
                 "input": text,
             },
         )
+        if response.status_code == 404:
+            response = await client.post(
+                "/api/embeddings",
+                json={
+                    "model": settings.ai_embedding_model,
+                    "prompt": text,
+                },
+            )
         response.raise_for_status()
         data = response.json()
 

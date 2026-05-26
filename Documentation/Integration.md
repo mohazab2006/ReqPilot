@@ -75,6 +75,12 @@ Current frontend behavior:
 - Displays `answer`.
 - Accepts either JSON response or plain text response.
 
+Current Spring Boot status:
+
+- Implemented: `POST /aiintegration/askai/{question}`
+- Spring Boot sends `{ "message": question, "top_k": 5 }` to FastAPI.
+- Good enough for the frontend now.
+
 ## AI Artifact Ingestion
 
 Frontend calls:
@@ -151,6 +157,10 @@ Current frontend behavior:
 - If backend is unavailable, shows an empty artifact type table.
 - No fake fallback data is shown.
 
+Current Spring Boot status:
+
+- Implemented and wired: `GET /artifactmanagement/artifacttype/all`
+
 ## Artifact List
 
 Frontend page exists:
@@ -191,6 +201,12 @@ Current frontend behavior:
 - Shows an empty state.
 - Local create/edit works only in memory until backend endpoints are connected.
 
+Current Spring Boot status:
+
+- Missing: `GET /artifactmanagement/artifact/all`
+- Existing but TODO-only: `GET /artifactmanagement/artifact/all/type/{artifactType}`
+- Existing but TODO-only: `GET /artifactmanagement/artifact/all/titles`
+
 ## Artifact Detail
 
 Recommended endpoint:
@@ -215,6 +231,11 @@ Recommended response:
 }
 ```
 
+Current Spring Boot status:
+
+- Existing route but TODO-only: `GET /artifactmanagement/artifact/{artifactId}`
+- Current placeholder returns `UUID`, but frontend needs an artifact detail DTO.
+
 ## Create Artifact
 
 Recommended endpoint:
@@ -235,6 +256,11 @@ Recommended request:
   "description": "Requirement text goes here."
 }
 ```
+
+Current Spring Boot status:
+
+- Existing route but TODO-only: `POST /artifactmanagement/artifact`
+- Current placeholder has no request body yet.
 
 Recommended response:
 
@@ -265,6 +291,11 @@ Recommended request:
 }
 ```
 
+Current Spring Boot status:
+
+- Existing route but TODO-only: `PUT /artifactmanagement/artifact/{artifactId}`
+- Current placeholder has no request body yet.
+
 Recommended response:
 
 ```json
@@ -289,6 +320,10 @@ Recommended response:
 }
 ```
 
+Current Spring Boot status:
+
+- Existing route but TODO-only: `DELETE /artifactmanagement/artifact/{artifactId}`
+
 ## Relationships
 
 Frontend page exists:
@@ -300,13 +335,13 @@ Frontend page exists:
 Recommended list endpoint:
 
 ```http
-GET /artifactmanagement/artifactrelationship/all
+GET /artifactmanagement/relationship/artifact/{artifactId}
 ```
 
 Recommended create endpoint:
 
 ```http
-POST /artifactmanagement/artifactrelationship
+POST /artifactmanagement/relationship
 ```
 
 Recommended create request:
@@ -318,6 +353,42 @@ Recommended create request:
   "relationshipType": "verifies"
 }
 ```
+
+Recommended delete endpoint:
+
+```http
+DELETE /artifactmanagement/relationship/{relationshipId}
+```
+
+## Relationship Types
+
+Recommended endpoint:
+
+```http
+GET /artifactmanagement/relationshiptype/all
+```
+
+Recommended response:
+
+```json
+[
+  {
+    "id": "relationship type uuid",
+    "name": "verifies"
+  },
+  {
+    "id": "relationship type uuid",
+    "name": "depends_on"
+  }
+]
+```
+
+Current Spring Boot status:
+
+- Missing: relationship list endpoint.
+- Missing: relationship create endpoint.
+- Missing: relationship delete endpoint.
+- Missing: relationship type list endpoint.
 
 Recommended response:
 
@@ -335,8 +406,8 @@ AI ingestion:         wired to Spring Boot
 Artifact types:       wired to Spring Boot
 Artifact list:        waiting for backend endpoint
 Artifact detail:      waiting for backend endpoint
-Artifact create/edit: local-only UI for now
-Relationships:        local-only UI for now
+Artifact create/edit: tries Spring Boot, falls back to local draft UI
+Relationships:        tries Spring Boot, falls back to local traceability UI
 ```
 
 ## Testing With curl

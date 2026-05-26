@@ -11,7 +11,10 @@ type ChatMessage = {
 
 type AiChatProps = {
   variant: "home" | "panel";
+  onContextStatusChange?: (status: AiContextStatus) => void;
 };
+
+export type AiContextStatus = "not-synced" | "syncing" | "ready" | "empty" | "error";
 
 const starterPrompts = [
   "Summarize current artifacts",
@@ -19,7 +22,7 @@ const starterPrompts = [
   "Suggest next review",
 ];
 
-export default function AiChat({ variant }: AiChatProps) {
+export default function AiChat({ variant, onContextStatusChange }: AiChatProps) {
   const [input, setInput] = useState("");
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
@@ -82,19 +85,39 @@ export default function AiChat({ variant }: AiChatProps) {
   async function handleIndexArtifacts() {
     setError(null);
     setIsIndexing(true);
+    onContextStatusChange?.("syncing");
 
     try {
-      await ingestArtifacts();
+      const result = await ingestArtifacts();
+
+      if (!result.ok) {
+        onContextStatusChange?.("error");
+        throw new Error("Project context sync failed.");
+      }
+
+      const hasIndexedCounts =
+        result.artifactsFound !== undefined ||
+        result.documentsIndexed !== undefined ||
+        result.chunksIndexed !== undefined;
+      const isEmpty =
+        hasIndexedCounts &&
+        (result.artifactsFound ?? 0) === 0 &&
+        (result.documentsIndexed ?? 0) === 0 &&
+        (result.chunksIndexed ?? 0) === 0;
+
+      onContextStatusChange?.(isEmpty ? "empty" : "ready");
       setMessages((current) => [
         ...current,
         {
           id: crypto.randomUUID(),
           role: "assistant",
-          content:
-            "Project context sync completed. I can now search any indexed artifacts.",
+          content: isEmpty
+            ? "Project context sync completed, but no artifacts were available to index."
+            : "Project context sync completed. I can now search any indexed artifacts.",
         },
       ]);
     } catch (requestError) {
+      onContextStatusChange?.("error");
       setError(
         requestError instanceof Error
           ? requestError.message

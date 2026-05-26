@@ -4,9 +4,9 @@ This file breaks frontend work into phases that can be built and tested without 
 
 ## Phase 1: App Shell and Home
 
-Status: mostly done
+Status: done
 
-Frontend can finish:
+Completed:
 
 - login screen
 - authenticated app shell
@@ -15,6 +15,8 @@ Frontend can finish:
 - AI chat UI
 - empty states
 - loading states
+- protected route auth check
+- generic product branding
 
 Backend needed:
 
@@ -34,14 +36,17 @@ Routes:
 
 ## Phase 2: AI Integration
 
-Status: wired
+Status: done
 
-Frontend can finish:
+Completed:
 
 - send chat questions to Spring Boot
 - sync AI context from Home/chat
 - show loading/error states
 - show no-context answers cleanly
+- quick actions submit directly
+- Home AI context metric updates after sync
+- ingestion wrapper supports boolean or JSON responses
 
 Frontend calls:
 
@@ -60,18 +65,20 @@ POST /api/ingest/artifacts
 Still useful later:
 
 - backend should return full ingestion result instead of only `true` or `false`
-- frontend can then show `Not synced`, `Syncing`, `Ready`, `Empty`, or `Error`
+- when backend returns full ingestion JSON, frontend can distinguish `Ready` from `Empty` using indexed counts
 
 ## Phase 3: Artifact Types
 
-Status: real read endpoint exists
+Status: done
 
-Frontend can finish:
+Completed:
 
 - artifact type list
 - empty state
 - loading state
 - create/edit/delete UI shells
+- backend read endpoint integration
+- local-only create/edit/delete draft behavior until mutation endpoints exist
 
 Frontend calls now:
 
@@ -99,9 +106,9 @@ UC-01, UC-06, UC-07, UC-08, UC-15, UC-17, UC-18, UC-19
 
 ## Phase 4: Artifacts
 
-Status: UI exists, backend endpoints mostly TODO
+Status: done for frontend shell, backend endpoints mostly TODO
 
-Frontend can finish now:
+Completed:
 
 - artifact list page
 - search/filter UI
@@ -111,6 +118,9 @@ Frontend can finish now:
 - delete confirmation UI
 - empty state
 - loading state
+- backend read/write wrappers
+- response normalization for early backend DTO changes
+- local draft behavior when backend persistence is not ready
 
 Frontend should call:
 
@@ -128,7 +138,8 @@ Current frontend behavior:
 - starts blank
 - tries backend artifact list
 - shows empty state if backend route is not ready
-- create/edit is local-only until backend routes are ready
+- create/edit/delete update the local register view immediately
+- create/edit/delete also attempt Spring Boot calls when routes are available
 
 Use cases:
 
@@ -138,9 +149,9 @@ UC-02, UC-03, UC-04, UC-05, UC-14, UC-16
 
 ## Phase 5: Relationships
 
-Status: UI exists, backend endpoints needed
+Status: done for frontend shell, backend endpoints needed
 
-Frontend can finish now:
+Completed:
 
 - relationship page
 - empty state
@@ -148,14 +159,18 @@ Frontend can finish now:
 - searchable target artifact dropdown
 - relationship type select
 - preview text
+- relationship loading/error states
+- relationship search
+- relationship delete confirmation UI
+- backend wrappers with local fallback behavior
 
 Frontend should call:
 
 ```http
-GET /artifactmanagement/artifactrelationship/all
-GET /artifactmanagement/artifactrelationship/artifact/{artifactId}
-POST /artifactmanagement/artifactrelationship
-DELETE /artifactmanagement/artifactrelationship/{relationshipId}
+GET /artifactmanagement/relationship/artifact/{artifactId}
+POST /artifactmanagement/relationship
+DELETE /artifactmanagement/relationship/{relationshipId}
+GET /artifactmanagement/relationshiptype/all
 ```
 
 Use cases:
@@ -166,9 +181,17 @@ UC-09, UC-010, UC-011
 
 ## Phase 6: Connect Real Backend Data
 
-Status: next major integration phase
+Status: prepared on frontend, waiting for backend routes
 
-Frontend tasks:
+Completed:
+
+- dashboard reads artifacts, artifact types, and relationships through API wrappers
+- dashboard starts blank instead of using mock metrics
+- artifact create/edit/delete already attempts Spring Boot calls
+- relationship create/delete already attempts Spring Boot calls
+- API normalization protects the UI from early DTO naming changes
+
+Remaining after backend routes are done:
 
 - replace local-only create/edit behavior with backend calls
 - reload artifact list after create/edit/delete
@@ -185,9 +208,9 @@ Backend needed:
 
 ## Phase 7: UX Hardening
 
-Status: final polish
+Status: done
 
-Frontend tasks:
+Completed:
 
 - mobile layout checks
 - long title wrapping
@@ -196,6 +219,40 @@ Frontend tasks:
 - keyboard navigation for relationship autocomplete
 - consistent validation copy
 - test full flow with backend and AI service running
+- responsive dashboard layout
+- responsive relationship rows
+- mobile-safe floating assistant sizing
+- overflow handling for long artifact and relationship text
+
+## Phase 8: Frontend Dockerization
+
+Status: needed
+
+Frontend tasks:
+
+- add `frontend/Dockerfile`
+- add `frontend/.dockerignore`
+- support `NEXT_PUBLIC_BACKEND_URL` in container builds
+- expose the frontend on port `3000`
+- document local Docker commands
+- later connect frontend into the root Docker Compose stack
+
+Expected commands:
+
+```bash
+docker build -t requirement-manager-frontend ./frontend
+docker run --rm -p 3000:3000 \
+  -e NEXT_PUBLIC_BACKEND_URL=http://localhost:8080 \
+  requirement-manager-frontend
+```
+
+Future full-stack compose shape:
+
+```text
+frontend -> backend -> postgres
+backend -> ai-service
+ai-service -> ollama + postgres
+```
 
 ## Minimal Working Product
 
@@ -210,6 +267,7 @@ The product feels working when these are complete:
 6. User views artifacts from backend
 7. User creates/edits/deletes an artifact through backend
 8. User creates a relationship through backend
+9. Teammates can run frontend/backend/AI services with Docker
 ```
 
 After that, AI QA features are extra.

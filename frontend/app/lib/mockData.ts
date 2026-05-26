@@ -11,6 +11,7 @@ export type Artifact = {
 };
 
 export type ArtifactType = {
+  id?: string;
   name: string;
   prefix: string;
   systemType: boolean;
@@ -19,6 +20,8 @@ export type ArtifactType = {
 
 export type Relationship = {
   id: string;
+  sourceArtifactId?: string;
+  targetArtifactId?: string;
   sourceKey: string;
   type: string;
   targetKey: string;

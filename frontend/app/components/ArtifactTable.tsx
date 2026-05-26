@@ -3,12 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 import ArtifactEditModal from "@/app/components/ArtifactEditModal";
 import RelationshipModal from "@/app/components/RelationshipModal";
-import { getArtifacts } from "@/app/lib/api";
+import { createArtifact, deleteArtifact, getArtifacts, updateArtifact } from "@/app/lib/api";
 import { mockArtifacts, type Artifact } from "@/app/lib/mockData";
+
+type LoadState = "loading" | "ready" | "error";
 
 export default function ArtifactTable() {
   const [artifacts, setArtifacts] = useState<Artifact[]>(mockArtifacts);
-  const [isLoadingArtifacts, setIsLoadingArtifacts] = useState(true);
+  const [loadState, setLoadState] = useState<LoadState>("loading");
+  const [notice, setNotice] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedType, setSelectedType] = useState("All");
   const [selectedStatus, setSelectedStatus] = useState("All");
@@ -18,17 +21,28 @@ export default function ArtifactTable() {
   const [createDraftKey, setCreateDraftKey] = useState(0);
   const [isRelationshipOpen, setIsRelationshipOpen] = useState(false);
   const [isEditOpen, setIsEditOpen] = useState(false);
+  const [artifactToDelete, setArtifactToDelete] = useState<Artifact | null>(null);
 
   useEffect(() => {
     let isMounted = true;
 
     async function loadArtifacts() {
-      const loadedArtifacts = await getArtifacts();
+      setLoadState("loading");
 
-      if (isMounted) {
-        setArtifacts(loadedArtifacts);
-        setSelectedArtifact(loadedArtifacts[0] ?? null);
-        setIsLoadingArtifacts(false);
+      try {
+        const loadedArtifacts = await getArtifacts();
+
+        if (isMounted) {
+          setArtifacts(loadedArtifacts);
+          setSelectedArtifact(loadedArtifacts[0] ?? null);
+          setLoadState("ready");
+        }
+      } catch {
+        if (isMounted) {
+          setArtifacts([]);
+          setSelectedArtifact(null);
+          setLoadState("error");
+        }
       }
     }
 
@@ -67,7 +81,14 @@ export default function ArtifactTable() {
     });
   }, [artifacts, searchTerm, selectedStatus, selectedType]);
 
-  function handleSaveArtifact(updatedArtifact: Artifact) {
+  async function handleSaveArtifact(updatedArtifact: Artifact) {
+    const isNewArtifact = !artifacts.some(
+      (artifact) => artifact.id === updatedArtifact.id
+    );
+    const didPersist = isNewArtifact
+      ? await createArtifact(updatedArtifact)
+      : await updateArtifact(updatedArtifact);
+
     setArtifacts((current) => {
       const exists = current.some((artifact) => artifact.id === updatedArtifact.id);
 
@@ -80,6 +101,28 @@ export default function ArtifactTable() {
       );
     });
     setSelectedArtifact(updatedArtifact);
+    setNotice(
+      didPersist
+        ? "Artifact saved through Spring Boot. It will appear after reload once backend persistence returns artifact data."
+        : "Artifact saved as a local draft. Backend artifact persistence is not connected yet."
+    );
+  }
+
+  async function handleDeleteArtifact(artifact: Artifact) {
+    const didPersist = await deleteArtifact(artifact.id);
+
+    setArtifacts((current) =>
+      current.filter((currentArtifact) => currentArtifact.id !== artifact.id)
+    );
+    setSelectedArtifact((current) =>
+      current?.id === artifact.id ? null : current
+    );
+    setArtifactToDelete(null);
+    setNotice(
+      didPersist
+        ? "Delete request sent through Spring Boot."
+        : "Artifact removed from the local draft view. Backend delete is not connected yet."
+    );
   }
 
   return (
@@ -89,7 +132,7 @@ export default function ArtifactTable() {
           <div>
             <p className="eyebrow">Artifact register</p>
             <h2>Artifacts</h2>
-            <p>Search, filter, and inspect project artifacts.</p>
+            <p>Search, filter, create, and inspect project artifacts.</p>
           </div>
           <button
             className="primary-button"
@@ -103,6 +146,12 @@ export default function ArtifactTable() {
             Create artifact
           </button>
         </div>
+
+        {notice ? (
+          <div className="notice-state" role="status">
+            {notice}
+          </div>
+        ) : null}
 
         <div className="toolbar">
           <label>
@@ -158,12 +207,21 @@ export default function ArtifactTable() {
               </tr>
             </thead>
             <tbody>
-              {isLoadingArtifacts ? (
+              {loadState === "loading" ? (
                 <tr>
                   <td colSpan={7}>
                     <div className="empty-state compact">
                       <strong>Loading artifacts</strong>
                       <span>Checking the backend artifact register.</span>
+                    </div>
+                  </td>
+                </tr>
+              ) : loadState === "error" ? (
+                <tr>
+                  <td colSpan={7}>
+                    <div className="empty-state compact">
+                      <strong>Could not load artifacts</strong>
+                      <span>Spring Boot did not return the artifact register.</span>
                     </div>
                   </td>
                 </tr>
@@ -246,6 +304,13 @@ export default function ArtifactTable() {
               >
                 Add relationship
               </button>
+              <button
+                className="secondary-button danger-button"
+                type="button"
+                onClick={() => setArtifactToDelete(selectedArtifact)}
+              >
+                Delete
+              </button>
             </div>
           </>
         ) : (
@@ -272,6 +337,49 @@ export default function ArtifactTable() {
         onClose={() => setIsEditOpen(false)}
         onSave={handleSaveArtifact}
       />
+
+      {artifactToDelete ? (
+        <div className="modal-backdrop" role="presentation">
+          <section className="relationship-modal" role="dialog" aria-modal="true">
+            <div className="modal-header">
+              <div>
+                <p className="eyebrow">Delete artifact</p>
+                <h2>Delete {artifactToDelete.key}</h2>
+                <p>This removes the item from the current register view.</p>
+              </div>
+              <button
+                className="icon-button"
+                type="button"
+                onClick={() => setArtifactToDelete(null)}
+              >
+                Close
+              </button>
+            </div>
+
+            <div className="delete-summary">
+              <strong>{artifactToDelete.title || "Untitled artifact"}</strong>
+              <span>{artifactToDelete.type}</span>
+            </div>
+
+            <div className="modal-actions">
+              <button
+                className="secondary-button"
+                type="button"
+                onClick={() => setArtifactToDelete(null)}
+              >
+                Cancel
+              </button>
+              <button
+                className="primary-button"
+                type="button"
+                onClick={() => handleDeleteArtifact(artifactToDelete)}
+              >
+                Delete artifact
+              </button>
+            </div>
+          </section>
+        </div>
+      ) : null}
     </section>
   );
 }

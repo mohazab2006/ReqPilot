@@ -17,6 +17,10 @@ repositories {
 	mavenCentral()
 }
 
+configurations.configureEach {
+	exclude group: 'io.netty', module: 'netty-codec-native-quic'
+}
+
 dependencies {
 	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
 	implementation 'org.springframework.boot:spring-boot-starter-liquibase'

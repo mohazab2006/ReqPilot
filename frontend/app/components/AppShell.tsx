@@ -2,7 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ReactNode, useEffect, useState } from "react";
+import {
+  CSSProperties,
+  PointerEvent,
+  ReactNode,
+  useEffect,
+  useState,
+} from "react";
 import AiChat from "@/app/components/AiChat";
 
 const navItems = [
@@ -28,6 +34,18 @@ export default function AppShell({
 }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const [isFloatingChatOpen, setIsFloatingChatOpen] = useState(false);
+  const [floatingChatSize, setFloatingChatSize] = useState({
+    width: 440,
+    height: 620,
+  });
+  const [isAuthenticated] = useState(() => {
+    if (typeof window === "undefined") {
+      return false;
+    }
+
+    return localStorage.getItem("isLoggedIn") === "true";
+  });
   const [email] = useState(() => {
     if (typeof window === "undefined") {
       return "team member";
@@ -37,16 +55,59 @@ export default function AppShell({
   });
 
   useEffect(() => {
-    const isLoggedIn = localStorage.getItem("isLoggedIn");
-    if (!isLoggedIn) {
+    if (!isAuthenticated) {
       router.push("/login");
     }
-  }, [router]);
+  }, [isAuthenticated, router]);
 
   function handleLogout() {
     localStorage.removeItem("isLoggedIn");
     localStorage.removeItem("userEmail");
     router.push("/login");
+  }
+
+  function handleResizeStart(event: PointerEvent<HTMLButtonElement>) {
+    event.preventDefault();
+
+    const startX = event.clientX;
+    const startY = event.clientY;
+    const startWidth = floatingChatSize.width;
+    const startHeight = floatingChatSize.height;
+
+    function handlePointerMove(moveEvent: globalThis.PointerEvent) {
+      const nextWidth = startWidth + (startX - moveEvent.clientX);
+      const nextHeight = startHeight + (startY - moveEvent.clientY);
+
+      setFloatingChatSize({
+        width: Math.min(Math.max(nextWidth, 340), window.innerWidth - 48),
+        height: Math.min(Math.max(nextHeight, 420), window.innerHeight - 128),
+      });
+    }
+
+    function handlePointerUp() {
+      window.removeEventListener("pointermove", handlePointerMove);
+      window.removeEventListener("pointerup", handlePointerUp);
+    }
+
+    window.addEventListener("pointermove", handlePointerMove);
+    window.addEventListener("pointerup", handlePointerUp);
+  }
+
+  const floatingChatStyle = {
+    "--floating-chat-width": `${floatingChatSize.width}px`,
+    "--floating-chat-height": `${floatingChatSize.height}px`,
+  } as CSSProperties;
+
+  if (!isAuthenticated) {
+    return (
+      <div className="app-loading" role="status">
+        <div>
+          <span className="brand-mark">R</span>
+          <strong>Opening workspace</strong>
+          <small>Checking your session...</small>
+        </div>
+      </div>
+    );
   }
 
   return (
@@ -88,15 +149,51 @@ export default function AppShell({
           </div>
         </header>
 
-        <main className={showChatPanel ? "workspace-grid" : "workspace-full"}>
+        <main className="workspace-full">
           <div className="workspace-main">{children}</div>
-          {showChatPanel ? (
-            <aside className="workspace-chat">
+        </main>
+      </div>
+
+      {showChatPanel ? (
+        <>
+          {isFloatingChatOpen ? (
+            <aside
+              className="floating-ai-panel"
+              aria-label="Project AI assistant"
+              style={floatingChatStyle}
+            >
+              <button
+                className="floating-ai-resize"
+                type="button"
+                onPointerDown={handleResizeStart}
+                aria-label="Resize assistant"
+              />
+              <div className="floating-ai-toolbar">
+                <span>Project assistant</span>
+                <small>Resize from top-left</small>
+                <button
+                  className="icon-button"
+                  type="button"
+                  onClick={() => setIsFloatingChatOpen(false)}
+                >
+                  Close
+                </button>
+              </div>
               <AiChat variant="panel" />
             </aside>
           ) : null}
-        </main>
-      </div>
+
+          <button
+            className="ai-launcher"
+            type="button"
+            onClick={() => setIsFloatingChatOpen((current) => !current)}
+            aria-expanded={isFloatingChatOpen}
+            aria-label="Open ReqSpace assistant"
+          >
+            R
+          </button>
+        </>
+      ) : null}
     </div>
   );
 }

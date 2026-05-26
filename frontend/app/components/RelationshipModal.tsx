@@ -1,13 +1,20 @@
 "use client";
 
 import { KeyboardEvent, useMemo, useState } from "react";
-import { relationshipTypes, type Artifact } from "@/app/lib/mockData";
+import {
+  relationshipTypes as defaultRelationshipTypes,
+  type Artifact,
+  type Relationship,
+} from "@/app/lib/mockData";
+import { createRelationship } from "@/app/lib/api";
 
 type RelationshipModalProps = {
   sourceArtifact: Artifact;
   artifacts: Artifact[];
   isOpen: boolean;
   onClose: () => void;
+  onCreate?: (relationship: Relationship) => void;
+  relationshipTypeOptions?: string[];
 };
 
 export default function RelationshipModal({
@@ -15,11 +22,17 @@ export default function RelationshipModal({
   artifacts,
   isOpen,
   onClose,
+  onCreate,
+  relationshipTypeOptions = defaultRelationshipTypes,
 }: RelationshipModalProps) {
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
   const [selectedTarget, setSelectedTarget] = useState<Artifact | null>(null);
-  const [relationshipType, setRelationshipType] = useState(relationshipTypes[0]);
+  const [relationshipType, setRelationshipType] = useState(
+    relationshipTypeOptions[0] ?? defaultRelationshipTypes[0]
+  );
+  const [isSaving, setIsSaving] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const results = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase();
@@ -62,6 +75,44 @@ export default function RelationshipModal({
     }
   }
 
+  async function handleCreateRelationship() {
+    if (!selectedTarget) {
+      return;
+    }
+
+    setIsSaving(true);
+    setNotice(null);
+
+    const didPersist = await createRelationship(
+      sourceArtifact.id,
+      selectedTarget.id,
+      relationshipType
+    );
+
+    onCreate?.({
+      id: crypto.randomUUID(),
+      sourceArtifactId: sourceArtifact.id,
+      targetArtifactId: selectedTarget.id,
+      sourceKey: sourceArtifact.key,
+      sourceTitle: sourceArtifact.title,
+      targetKey: selectedTarget.key,
+      targetTitle: selectedTarget.title,
+      type: relationshipType,
+      createdBy: "Project member",
+    });
+
+    setIsSaving(false);
+
+    if (didPersist) {
+      onClose();
+      return;
+    }
+
+    setNotice(
+      "Relationship added locally. Backend relationship creation is not connected yet."
+    );
+  }
+
   return (
     <div className="modal-backdrop" role="presentation">
       <section className="relationship-modal" role="dialog" aria-modal="true">
@@ -91,7 +142,7 @@ export default function RelationshipModal({
               value={relationshipType}
               onChange={(event) => setRelationshipType(event.target.value)}
             >
-              {relationshipTypes.map((type) => (
+              {relationshipTypeOptions.map((type) => (
                 <option key={type} value={type}>
                   {type}
                 </option>
@@ -112,6 +163,12 @@ export default function RelationshipModal({
             placeholder="Search by key, title, type, or status"
           />
         </label>
+
+        {notice ? (
+          <div className="notice-state" role="status">
+            {notice}
+          </div>
+        ) : null}
 
         <div className="autocomplete-list" role="listbox">
           {results.length > 0 ? (
@@ -153,8 +210,13 @@ export default function RelationshipModal({
           <button className="secondary-button" type="button" onClick={onClose}>
             Cancel
           </button>
-          <button className="primary-button" type="button" disabled={!selectedTarget}>
-            Create relationship
+          <button
+            className="primary-button"
+            type="button"
+            disabled={!selectedTarget || isSaving}
+            onClick={handleCreateRelationship}
+          >
+            {isSaving ? "Creating" : "Create relationship"}
           </button>
         </div>
       </section>

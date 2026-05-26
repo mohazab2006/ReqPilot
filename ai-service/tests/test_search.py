@@ -2,6 +2,7 @@ import asyncio
 from uuid import UUID
 
 from app import main
+from app import search
 from app.search import SearchRequest, SearchResult
 
 
@@ -60,3 +61,24 @@ def test_search_endpoint_returns_project_results(monkeypatch):
     assert body["query"] == "login timeout"
     assert body["top_k"] == 3
     assert body["results"][0]["score"] == 0.91
+
+
+def test_search_returns_empty_before_embedding_when_project_has_no_index(monkeypatch):
+    project_id = UUID("00000000-0000-0000-0000-000000000003")
+
+    monkeypatch.setattr(search, "project_has_indexed_embeddings", lambda received: False)
+
+    async def fail_create_embedding(_text):
+        raise AssertionError("Embedding should not be called with no indexed chunks.")
+
+    monkeypatch.setattr(search, "create_embedding", fail_create_embedding)
+
+    body = asyncio.run(
+        search.search_project_chunks(project_id, SearchRequest(query="hello", top_k=5))
+    )
+
+    assert body == {
+        "query": "hello",
+        "top_k": 5,
+        "results": [],
+    }
