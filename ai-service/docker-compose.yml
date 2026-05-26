@@ -21,8 +21,8 @@ services:
         until curl -fsS http://ollama:11434/api/tags >/dev/null; do
           sleep 2
         done
-        curl -fsS http://ollama:11434/api/pull -d '{"name":"llama3.2:3b"}'
-        curl -fsS http://ollama:11434/api/pull -d '{"name":"nomic-embed-text"}'
+        curl -fsS http://ollama:11434/api/pull -d '{"model":"llama3.2:3b"}'
+        curl -fsS http://ollama:11434/api/pull -d '{"model":"nomic-embed-text"}'
 
   ai-service:
     build:
