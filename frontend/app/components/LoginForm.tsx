@@ -15,7 +15,7 @@ export default function LoginForm() {
     localStorage.setItem("isLoggedIn", "true");
     localStorage.setItem("userEmail", email);
 
-    router.push("/dashboard");
+    router.push("/projects");
   }
 
   return (

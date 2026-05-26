@@ -129,4 +129,147 @@ body {
 .dashboard-card span {
   color: #6b7280;
   font-size: 14px;
+.page-header {
+  margin-bottom: 24px;
+}
+
+.project-panel {
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+  max-width: 760px;
+}
+
+.project-panel h2 {
+  margin: 0 0 18px;
+  font-size: 20px;
+}
+
+.project-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.project-list li {
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.project-list li:last-child {
+  border-bottom: none;
+}
+
+.project-link {
+  display: block;
+  padding: 16px 4px;
+  color: #111827;
+  text-decoration: none;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.project-link:hover {
+  color: #374151;
+  text-decoration: underline;
+}
+
+.artifact-section {
+  margin-top: 32px;
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+}
+
+.artifact-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.artifact-header h2 {
+  margin: 0;
+}
+
+.artifact-header p {
+  margin: 6px 0 0;
+  color: #6b7280;
+}
+
+.create-button {
+  border: none;
+  background: #111827;
+  color: white;
+  padding: 11px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.create-button:hover {
+  background: #374151;
+}
+
+.artifact-controls {
+  display: flex;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.artifact-search,
+.artifact-filter {
+  border: 1px solid #d1d5db;
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-size: 14px;
+}
+
+.artifact-search {
+  flex: 1;
+}
+
+.artifact-filter {
+  min-width: 180px;
+}
+
+.artifact-table-wrapper {
+  max-height: 360px;
+  overflow: auto;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+}
+
+.artifact-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  min-width: 900px;
+}
+
+.artifact-table thead {
+  position: sticky;
+  top: 0;
+  background: #f9fafb;
+  z-index: 1;
+}
+
+.artifact-table th {
+  text-align: left;
+  color: #6b7280;
+  border-bottom: 1px solid #e5e7eb;
+  padding: 12px;
+  font-weight: 700;
+}
+
+.artifact-table td {
+  border-bottom: 1px solid #f3f4f6;
+  padding: 14px 12px;
+}
+
+.artifact-table tr:hover {
+  background: #f9fafb;
+}
 }
