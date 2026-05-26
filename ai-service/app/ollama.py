@@ -16,11 +16,20 @@ async def check_ollama() -> dict:
         }
 
     models = [model.get("name") for model in data.get("models", [])]
+    chat_model_available = settings.ai_chat_model in models
+    embedding_model_available = any(
+        model == settings.ai_embedding_model
+        or model == f"{settings.ai_embedding_model}:latest"
+        for model in models
+    )
+
     return {
-        "ok": True,
+        "ok": chat_model_available and embedding_model_available,
         "base_url": settings.ollama_base_url,
         "chat_model": settings.ai_chat_model,
         "embedding_model": settings.ai_embedding_model,
+        "chat_model_available": chat_model_available,
+        "embedding_model_available": embedding_model_available,
         "models_available": models,
     }
 
