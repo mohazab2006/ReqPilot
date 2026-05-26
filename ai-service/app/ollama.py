@@ -28,16 +28,21 @@ async def check_ollama() -> dict:
 async def create_embedding(text: str) -> list[float]:
     async with httpx.AsyncClient(base_url=settings.ollama_base_url, timeout=60.0) as client:
         response = await client.post(
-            "/api/embeddings",
+            "/api/embed",
             json={
                 "model": settings.ai_embedding_model,
-                "prompt": text,
+                "input": text,
             },
         )
         response.raise_for_status()
         data = response.json()
 
-    embedding = data.get("embedding")
+    embeddings = data.get("embeddings")
+    embedding = embeddings[0] if isinstance(embeddings, list) and embeddings else None
+
+    if embedding is None:
+        embedding = data.get("embedding")
+
     if not isinstance(embedding, list):
         raise ValueError("Ollama embedding response did not include an embedding list.")
 

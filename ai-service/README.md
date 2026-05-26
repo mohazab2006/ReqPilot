@@ -172,6 +172,72 @@ curl -X POST http://localhost:8001/api/chat \
   -d '{"message":"Which artifacts mention login timeout?","top_k":5}'
 ```
 
+## Troubleshooting `/api/chat`
+
+If `/api/chat` fails, check health first:
+
+```bash
+curl http://localhost:8001/health
+```
+
+If health says `database.ok` is false:
+
+```bash
+cd ../Backend/requirementmanagement
+docker compose up --build
+```
+
+The backend must run at least once so Liquibase creates:
+
+```text
+vector extension
+ai_documents
+ai_chunks
+ai_embeddings
+```
+
+If health says `ollama.ok` is false:
+
+```bash
+cd ../../ai-service
+docker compose up --build
+```
+
+Wait for `requirements-ollama-models` to finish pulling:
+
+```text
+llama3.2:3b
+nomic-embed-text
+```
+
+Check AI logs:
+
+```bash
+docker logs requirements-ai-service --tail 100
+docker logs requirements-ollama --tail 100
+docker logs requirements-ollama-models --tail 100
+```
+
+Common clear errors:
+
+```text
+No project exists in the database.
+```
+
+Start the backend and make sure seed/project data exists.
+
+```text
+Database error: relation "ai_embeddings" does not exist
+```
+
+Backend Liquibase migrations have not run yet.
+
+```text
+Ollama error: ...
+```
+
+Ollama is not ready or the model download is not complete.
+
 The service expects:
 
 ```text
