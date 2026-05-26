@@ -76,25 +76,66 @@ cd ../Backend/requirementmanagement
 docker compose -f local-db.yml up -d
 ```
 
-Make sure Ollama is running on the host:
-
-```bash
-ollama pull llama3.2:3b
-ollama pull nomic-embed-text
-```
-
-Run the AI service with Docker:
+Run the AI service stack:
 
 ```bash
 cd ../../ai-service
 docker compose up --build
 ```
 
+This starts:
+
+```text
+requirements-ai-service  FastAPI on port 8001
+requirements-ollama      Ollama on port 11434
+requirements-ollama-models one-time model pull helper
+```
+
+The model helper downloads:
+
+```text
+llama3.2:3b
+nomic-embed-text
+```
+
+The models are stored in the Docker volume:
+
+```text
+ollama-data
+```
+
+The first run can take a while because it downloads local LLM files.
+
 The container uses:
 
 ```text
 DATABASE_URL=postgresql://requirements:requirements@host.docker.internal:5433/requirements
+OLLAMA_BASE_URL=http://ollama:11434
+```
+
+If you already have Ollama installed on the host and do not want the Docker Ollama service, change:
+
+```text
 OLLAMA_BASE_URL=http://host.docker.internal:11434
+```
+
+and make sure these host commands have been run:
+
+```bash
+ollama pull llama3.2:3b
+ollama pull nomic-embed-text
+```
+
+## Docker Setup From Scratch
+
+For a teammate starting fresh:
+
+```bash
+cd Backend/requirementmanagement
+docker compose -f local-db.yml up -d
+
+cd ../../ai-service
+docker compose up --build
 ```
 
 Test health:

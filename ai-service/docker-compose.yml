@@ -1,16 +1,46 @@
 services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: requirements-ollama
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama-data:/root/.ollama
+
+  ollama-models:
+    image: curlimages/curl:8.11.1
+    container_name: requirements-ollama-models
+    depends_on:
+      - ollama
+    restart: "no"
+    command:
+      - sh
+      - -c
+      - |
+        until curl -fsS http://ollama:11434/api/tags >/dev/null; do
+          sleep 2
+        done
+        curl -fsS http://ollama:11434/api/pull -d '{"name":"llama3.2:3b"}'
+        curl -fsS http://ollama:11434/api/pull -d '{"name":"nomic-embed-text"}'
+
   ai-service:
     build:
       context: .
     container_name: requirements-ai-service
     restart: unless-stopped
+    depends_on:
+      - ollama
     ports:
       - "8001:8001"
     environment:
       DATABASE_URL: postgresql://requirements:requirements@host.docker.internal:5433/requirements
-      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      OLLAMA_BASE_URL: http://ollama:11434
       AI_CHAT_MODEL: llama3.2:3b
       AI_EMBEDDING_MODEL: nomic-embed-text
       AI_EMBEDDING_DIMENSIONS: 768
     extra_hosts:
       - "host.docker.internal:host-gateway"
+
+volumes:
+  ollama-data:
