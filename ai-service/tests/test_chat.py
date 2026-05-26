@@ -91,27 +91,6 @@ def test_chat_with_project_returns_answer_and_sources(monkeypatch):
     assert result["sources"][0]["score"] == 0.91
 
 
-def test_chat_endpoint_returns_project_answer(monkeypatch):
-    project_id = UUID("00000000-0000-0000-0000-000000000003")
-
-    async def fake_chat_with_project(received_project_id, request):
-        assert received_project_id == project_id
-        assert request.message == "login timeout"
-        return {
-            "message": request.message,
-            "answer": "REQ-1 mentions login timeout.",
-            "sources": [],
-        }
-
-    monkeypatch.setattr(main, "chat_with_project", fake_chat_with_project)
-
-    body = asyncio.run(main.chat_project(project_id, ChatRequest(message="login timeout")))
-
-    assert body["status"] == "ok"
-    assert body["message"] == "login timeout"
-    assert body["answer"] == "REQ-1 mentions login timeout."
-
-
 def test_default_chat_endpoint_uses_single_project(monkeypatch):
     project_id = UUID("00000000-0000-0000-0000-000000000003")
 

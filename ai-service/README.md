@@ -29,7 +29,7 @@ FastAPI service for local RAG over project artifacts.
 
 ## Phase 4 Features
 
-- `POST /api/projects/{project_id}/chat`
+- `POST /api/chat`
 - Retrieves relevant project chunks with semantic search
 - Builds a grounded RAG prompt
 - Calls the local Ollama chat model
@@ -124,14 +124,6 @@ curl -X POST http://localhost:8001/api/projects/<project_id>/search \
 ```
 
 Ask the project AI:
-
-```bash
-curl -X POST http://localhost:8001/api/projects/<project_id>/chat \
-  -H "Content-Type: application/json" \
-  -d '{"message":"Which artifacts mention login timeout?","top_k":5}'
-```
-
-Hackathon single-project shortcut:
 
 ```bash
 curl -X POST http://localhost:8001/api/chat \

@@ -75,15 +75,6 @@ async def search_default_project(request: SearchRequest) -> dict:
     }
 
 
-@app.post("/api/projects/{project_id}/chat")
-async def chat_project(project_id: UUID, request: ChatRequest) -> dict:
-    result = await chat_with_project(project_id, request)
-    return {
-        "status": "ok",
-        **result,
-    }
-
-
 @app.post("/api/chat")
 async def chat_default_project(request: ChatRequest) -> dict:
     project_id = default_project_id()
