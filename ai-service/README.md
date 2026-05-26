@@ -67,6 +67,36 @@ cd ../../ai-service
 uvicorn app.main:app --reload --port 8001
 ```
 
+## Docker Setup
+
+Start Postgres from the backend folder first:
+
+```bash
+cd ../Backend/requirementmanagement
+docker compose -f local-db.yml up -d
+```
+
+Make sure Ollama is running on the host:
+
+```bash
+ollama pull llama3.2:3b
+ollama pull nomic-embed-text
+```
+
+Run the AI service with Docker:
+
+```bash
+cd ../../ai-service
+docker compose up --build
+```
+
+The container uses:
+
+```text
+DATABASE_URL=postgresql://requirements:requirements@host.docker.internal:5433/requirements
+OLLAMA_BASE_URL=http://host.docker.internal:11434
+```
+
 Test health:
 
 ```bash

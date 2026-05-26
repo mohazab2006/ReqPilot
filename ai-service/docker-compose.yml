@@ -1,0 +1,16 @@
+services:
+  ai-service:
+    build:
+      context: .
+    container_name: requirements-ai-service
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      DATABASE_URL: postgresql://requirements:requirements@host.docker.internal:5433/requirements
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+      AI_CHAT_MODEL: llama3.2:3b
+      AI_EMBEDDING_MODEL: nomic-embed-text
+      AI_EMBEDDING_DIMENSIONS: 768
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
