@@ -1,5 +1,6 @@
 package com.cira.requirementmanagement.infrastructure.web.controllers;
 
+import com.cira.requirementmanagement.application.dtos.responses.ViewArtifactDTO;
 import com.cira.requirementmanagement.application.dtos.responses.ViewArtifactTypeDTO;
 import com.cira.requirementmanagement.application.usecases.ViewAllArtifactTypes;
 import java.util.List;
@@ -21,7 +22,7 @@ public class ArtifactManagementController {
   private final ViewAllArtifactTypes viewAllArtifactTypes;
 
   @GetMapping("artifact/all/type/{artifactType}")
-  public ResponseEntity<List<ViewArtifactTypeDTO>> viewAllArtifactsOfType(
+  public ResponseEntity<List<ViewArtifactDTO>> viewAllArtifactsOfType(
       @PathVariable String artifactType) {
     // TODO
     return ResponseEntity.ok(null);
@@ -46,19 +47,25 @@ public class ArtifactManagementController {
   }
 
   @DeleteMapping("artifact/{artifactId}")
-  public ResponseEntity<UUID> deleteArtifact(@PathVariable UUID artifact) {
+  public ResponseEntity<Boolean> deleteArtifact(@PathVariable UUID artifact) {
     // TODO
     return ResponseEntity.ok(null);
   }
 
   @GetMapping("artifact/{artifactId}")
-  public ResponseEntity<UUID> getArtifact(@PathVariable UUID artifactId) {
+  public ResponseEntity<UUID> viewArtifact(@PathVariable UUID artifactId) {
     // TODO
     return ResponseEntity.ok(null);
   }
 
   @GetMapping("artifacttype/all")
-  public ResponseEntity<List<ViewArtifactTypeDTO>> getArtifactManagement() {
+  public ResponseEntity<List<ViewArtifactTypeDTO>> viewAllArtifactTypes() {
     return ResponseEntity.ok(this.viewAllArtifactTypes.getArtifactTypes());
+  }
+
+  @GetMapping("artifacttype/{artifactTypeName}")
+  public ResponseEntity<ViewArtifactTypeDTO> viewArtifactType(@PathVariable String artifactTypeName) {
+    //TODO
+    return ResponseEntity.ok(null);
   }
 }
